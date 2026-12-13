@@ -106,9 +106,14 @@ export default navbar([
             link: "/boost.html"
           },
           {
-            text: "第三方客户端",
-            icon: "wand-magic-sparkles",
-            link: "/thirdparty.html"
+            text: "Telegram社区",
+            icon: "people-group",
+            link: "/communities.html"
+          },
+          {
+            text: "内置AI与Cocoon",
+            icon: "microchip",
+            link: "/ai-tools.html"
           },
         ],
       },

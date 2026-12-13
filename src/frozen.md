@@ -55,7 +55,7 @@ Telegram在2025年4月推出了账号冻结。当Telegram官方认为你违反�
    参考话术2：
 
    ```
-   I was just using my account normally. I am sure I has not violated Telegram terms of service, and I promise I will never do so in the future. My account was blocked by accident. It was a mistake! Please help me check it and recover my account. Thanks.
+   I was just using my account normally. I am sure I have not violated Telegram terms of service, and I promise I will never do so in the future. My account was blocked by accident. It was a mistake! Please help me check it and recover my account. Thanks.
    ```
 
    Bot回复：`Please enter your full legal name.`（`请输入您的完整法定姓名`）

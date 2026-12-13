@@ -32,6 +32,12 @@ Telegram 新增了通行密钥认证作为登录方式，目前正面向全球�
 - 通行密钥同时发挥手机号和验证码的作用。
 - 如果你启用了两步验证，仍需输入在安全性设置中设置的密码。
 
+::: details 操作演示（通行密钥一键免码登录）
+
+<DemoVideo src="/assets/demo/passkeys-login.mp4" vtt="/assets/demo/passkeys-login.vtt" caption="在登录页点击 log in using Passkey，通过指纹/面容或锁屏密码免短信登录" />
+
+:::
+
 ## 注意事项
 
 1. 通行密钥仅作为替代短信或邮箱登录的选项，无法用于注册。

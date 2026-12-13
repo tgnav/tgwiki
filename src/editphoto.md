@@ -93,3 +93,15 @@ Telegram发图片格式，默认是会压缩的，只不过压缩的比较少，
   ![desktop-editphoto4.jpg](https://cdn.jsdelivr.net/gh/tgwiki/images/desktop/editphoto4.jpg)
 
   :::
+
+## Live Photos 与动态照片
+
+自 2026 年 3 月起，Telegram 原生支持发送 iOS **Live Photos（实况照片）** 与 Android **Motion Photos（动态照片）**，接收方可在任意平台客户端流畅查看：
+
+- 在媒体编辑器顶部点击 `Live` 按钮，可切换三种播放模式：`Live`（打开时播放一次）、`Loop`（持续循环播放）与 `Bounce`（正反往复循环）。
+
+::: details 操作演示（Live / Motion Photos）
+
+<DemoVideo src="/assets/demo/live-photos.mp4" vtt="/assets/demo/live-photos.vtt" caption="发送 iOS Live Photos 与 Android 动态照片，支持 Live / Loop / Bounce 模式" />
+
+:::

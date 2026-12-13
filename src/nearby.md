@@ -1,6 +1,6 @@
 ---
 title: 附近的人和群组
-description: Telegram也有附近的人和附近的群功能（不过现在都是已经被广告占领了）。本文介绍了如何开启Telegram附近的人和群组。访问TGwiki - Telegram知识库，了解更多Telegram使用技巧。
+description: Telegram 曾提供“附近的人和附近的群组”功能，现已于 10.15.0 版本中正式移除。访问 TGwiki - Telegram 知识库，了解更多 Telegram 使用说明。
 head:
   - - meta
     - name: keywords

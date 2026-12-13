@@ -1,6 +1,6 @@
 ---
 title: Fragment
-description: 由于运营成本需要，Telegram推出了大会员（Telegram Premium）。本文介绍了Telegram大会员的专属功能，以及Telegram大会员开通方法和价格。
+description: Fragment 是 Telegram 官方基于 TON 区块链的收藏品与服务交易平台，支持用户名拍卖、+888 匿名号码购买与 Telegram Premium 赠品等服务。本文介绍了 Fragment 的主要功能与使用要求。
 head:
   - - meta
     - name: keywords
@@ -19,7 +19,7 @@ Fragment是一个免费平台，通过TON（最初由Telegram开发的区块链�
 
 - 用户名拍卖
 
-  Telegram宣布推出了一项名为“用户名拍卖”的新功能，允许用户通过竞价的方式购买独特的用户名。用户也可以在Fragment上一拍卖掉形式出售自己的用户名。购买用户名后，可以在Telegram上同时使用多个用户名。
+  Telegram宣布推出了一项名为“用户名拍卖”的新功能，允许用户通过竞价的方式购买独特的用户名。用户也可以在Fragment上以拍卖的形式出售自己的用户名。购买用户名后，可以在Telegram上同时使用多个用户名。
 
 - 匿名号码
 

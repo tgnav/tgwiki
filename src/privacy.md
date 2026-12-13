@@ -127,6 +127,24 @@ head:
 
 当其他人转发您的信息时，哪些用户可以查看您的账号信息。
 
+### 私聊禁止分享（Disable Sharing）
+
+自 2026 年 3 月起，在已有群组/频道内容保护的基础上，Telegram 为 **1 对 1 私聊**加入了禁止分享功能：开启后将限制转发该对话中的消息，并阻止对方截屏或保存媒体文件。
+
+- **开启路径**：打开对方的个人资料页 -> 点击右上角更多按钮（`⋯` 或 `⋮`）-> 选择 `禁止分享`（`Disable Sharing`）。
+
+::: tip
+
+目前该功能为 [Telegram Premium](./premium.html) 专属特权。
+
+:::
+
+::: details 操作演示（私聊禁止分享）
+
+<DemoVideo src="/assets/demo/disable-sharing.mp4" vtt="/assets/demo/disable-sharing.vtt" caption="1 对 1 私聊开启禁止分享（Disable Sharing），限制转发、截屏与保存" />
+
+:::
+
 ### 通话呼叫
 
 设置可以与您通话的用户。
@@ -200,6 +218,14 @@ Telegram创始人Durov的账号曾因长期未上线而被系统删除，Durov�
 ## 机器人和网站
 
 清除您在Telegram上提交的`付款信息`和`收货信息`，管理授予`生物识别权限`的机器人和小程序，管理通过Telegram授权登录的网页。
+
+2026 年 3 月起，Telegram 升级了**使用 Telegram 登录（Log In With Telegram）**机制，支持在第三方应用与网站中一键完成注册或登录，无需填写繁琐表单或另设密码，并可按需授权共享手机号以省去额外短信验证。同时，官方会为使用非官方第三方客户端登录的账号资料页展示安全提醒，提示其他用户消息安全性可能存在差异。
+
+::: details 操作演示（使用 Telegram 登录）
+
+<DemoVideo src="/assets/demo/login-with-telegram.mp4" vtt="/assets/demo/login-with-telegram.vtt" caption="使用 Telegram 一键登录第三方应用与网站" />
+
+:::
 
 ## 联系人
 

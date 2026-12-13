@@ -105,6 +105,11 @@ export default sidebar({
           link: "/editphoto.html"
         },
         {
+          text: "GIF 动图",
+          icon: "film",
+          link: "/gif.html"
+        },
+        {
           text: "消息翻译",
           icon: "right-left",
           link: "/translate.html"
@@ -143,6 +148,11 @@ export default sidebar({
           text: "创建机器人",
           icon: "robot",
           link: "/createrobot.html"
+        },
+        {
+          text: "手表端使用",
+          icon: "clock",
+          link: "/smartwatch.html"
         },
       ],
     },
@@ -226,6 +236,21 @@ export default sidebar({
           icon: "hand-holding-dollar",
           link: "/fragment.html"
         },
+        {
+          text: "Telegram社区",
+          icon: "people-group",
+          link: "/communities.html"
+        },
+        {
+          text: "内置AI与Cocoon",
+          icon: "wand-magic-sparkles",
+          link: "/ai-tools.html"
+        },
+        {
+          text: "Telegram Serverless",
+          icon: "cloud",
+          link: "/serverless.html"
+        },
       ],
     },
     {
@@ -284,6 +309,11 @@ export default sidebar({
           text: "未收到验证码",
           icon: "comment-sms",
           link: "/notcomesms.html"
+        },
+        {
+          text: "找回账号",
+          icon: "life-ring",
+          link: "/restore.html"
         },
         {
           text: "账号被冻结",

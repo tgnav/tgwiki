@@ -1,6 +1,6 @@
 ---
 title: 第三方客户端
-description: 第三方客户端是指使用Telegram API编写的客户端。本文介绍了常见的Telegram第三方客户端，如Nekogram、Neko X、Nagram、MDGram、Nicegram、iMe Massager、Unigram、64Gram等。
+description: 第三方客户端是指使用Telegram API编写的客户端。本文介绍了常见的Telegram第三方客户端，如Nekogram、Neko X、Nagram、MDGram、Nicegram、iMe Messenger、Unigram、64Gram等。
 head:
   - - meta
     - name: keywords
@@ -26,7 +26,7 @@ head:
 |   Nicegram   | Nicegram是一款基于Telegram API的通讯工具，为商业和个人通信提供了更多机会 |     Android/iOS     | [Google Play](https://play.google.com/store/apps/details?id=app.nicegram) / [App Store](https://apps.apple.com/us/app/nicegram-ai-chat-for-telegram/id1608870673) |
 | Turrit | 全球首款支持全场景翻译的Telegram客户端 [<Badge text="详情" vertical="middle" />](./turrit.html) | Android/iOS | [Google Play](https://play.google.com/store/apps/details?id=org.telegram.group) / [App Store](https://apps.apple.com/us/app/turrit-messenger-for-telegram/id6471781238) |
 | AyuGram | AyuGram是一款具有幽灵模式和消息历史记录的Telegram 客户端。 | Android/Windows | [Telegram Channel](https://t.me/AyuGramReleases) |
-| iMe Massager | 由Telegram API提供支持的智能DeFi和AI平台 使用非托管加密钱包 |     Android/iOS/<br/>Windows/macOS/<br/>Linux     | [Google Play](https://play.google.com/store/apps/details?id=com.iMe.android) / [App Store](https://apps.apple.com/us/app/ime-messenger-crypto-wallet/id1450480822) / [桌面版](https://imem.app/desktop) |
+| iMe Messenger | 由Telegram API提供支持的智能DeFi和AI平台 使用非托管加密钱包 |     Android/iOS/<br/>Windows/macOS/<br/>Linux     | [Google Play](https://play.google.com/store/apps/details?id=com.iMe.android) / [App Store](https://apps.apple.com/us/app/ime-messenger-crypto-wallet/id1450480822) / [桌面版](https://imem.app/desktop) |
 |   Unigram    |      Unigram是一款专为Windows制作的Telegram桌面应用程序      |       Windows       | [官网下载](https://unigramdev.github.io/) / [Microsoft Store](https://apps.microsoft.com/detail/9N97ZCKPD60Q) |
 |    64Gram    |         提供Telegram Windows 64位版本并进行一些增强          | Windows/macOS/<br/>Linux | [GitHub](https://github.com/TDesktop-x64/tdesktop/releases) / [Flathub](https://flathub.org/apps/io.github.tdesktop_x64.TDesktop) |
 

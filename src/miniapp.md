@@ -74,4 +74,6 @@ Telegram小程序（迷你应用程序）不仅仅是一个简单的工具，而
 
 有关Telegram小程序开发的详细内容（代码细则，支持的API，用户交互等），请参阅 [Telegram Mini Apps官方文档](https://core.telegram.org/bots/webapps) 。
 
+如果您希望免去自建服务器的麻烦，可以使用官方的 [Telegram Serverless（tgcloud）](./serverless.html) 一键托管小程序前端构建产物（`https://app<app_id>.tgcloud.ai/`），并通过 `Telegram.WebApp.Serverless.call` 直接调用后端接口。
+
 :::

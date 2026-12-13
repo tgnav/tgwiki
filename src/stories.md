@@ -18,9 +18,9 @@ head:
 - 手机端才能发布动态，PC端只能查看
 - 所有用户均可以发布动态，Telegram Premium具有更高的上限
 
-::: details 操作演示
+::: details 操作演示（发布动态）
 
-![android-stories.jpg](https://cdn.jsdelivr.net/gh/tgwiki/images/android/stories.jpg)
+<DemoVideo src="/assets/demo/stories-overview.mp4" vtt="/assets/demo/stories-overview.vtt" caption="动态（Stories）发布、双摄录制、贴纸位置标注与隐私可见范围设置" />
 
 :::
 
@@ -36,6 +36,26 @@ head:
 ::: tip
 
 官方客户端不支持隐藏由`Telegram`发布的动态，如需隐藏请使用 [第三方客户端](./thirdparty.html) 。
+
+:::
+
+### 动态专辑（Story Albums）
+
+您可以在个人主页的动态选项卡中创建专辑（`+ Add Album`），将历史动态按旅行、美食、日常等主题归类展示，方便访客按专辑浏览。
+
+::: details 操作演示（动态专辑）
+
+<DemoVideo src="/assets/demo/story-albums.mp4" vtt="/assets/demo/story-albums.vtt" caption="在个人主页创建并管理动态专辑（Story Albums）" />
+
+:::
+
+### 直播动态（Live Stories）
+
+个人账号、群组与频道支持发起实时**直播动态**，观众可在直播间发送实时评论，并可消耗 [Telegram 星币](./stars.html) 发送高亮置顶留言支持创作者；支持通过 RTMP 推流码接入 OBS 等外部推流工具。
+
+::: details 操作演示（直播动态）
+
+<DemoVideo src="/assets/demo/live-stories.mp4" vtt="/assets/demo/live-stories.vtt" caption="观看直播动态并使用星币发送高亮置顶评论" />
 
 :::
 

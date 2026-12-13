@@ -11,7 +11,9 @@ head:
 
 ::: tip
 
-自2026年4月起，Telegram官方已经原生支持了中文搜索。
+自2026年4月起，Telegram官方已经原生支持了中文搜索。新版本由 AI 驱动。
+
+如果你想精确搜索某个词的内容，可以给词语加上英文单引号，比如搜：'飞起'，这样结果会更准确。
 
 :::
 
@@ -30,19 +32,19 @@ head:
 
 ## 全局搜索
 
-新版Telegram支持按类型（例如：`频道`、`媒体`、`链接`、`小程序`等）搜索。
+新版Telegram支持按类型（例如：`频道`、`帖子 (Posts)`、`媒体`、`链接`、`小程序`等）搜索；在 12.4 / 13.1 界面改版后，移动端可直接在对话列表顶部搜索栏输入关键词并切换上方分类标签。
 
 **全局搜索技巧：如何按日期搜索？**
 
-1. 打开在Telegram移动端首页
-2. 点击搜索框
+1. 打开Telegram移动端首页
+2. 点击顶部搜索框
 3. 输入日期，即可按照日期筛选历史消息：
    - `2021`：2021年
    - `01`.`2021` / `Jan 2021`：2021年1月
    - `01.13.2021`：2021年1月13日
 
-::: details 操作演示
+::: details 操作演示（全局与公开帖子搜索）
 
-![android-search.jpg](https://cdn.jsdelivr.net/gh/tgwiki/images/android/search.jpg)
+<DemoVideo src="/assets/demo/public-post-search.mp4" vtt="/assets/demo/public-post-search.vtt" caption="全局搜索与公开频道帖子按关键词/分类检索演示" />
 
 :::

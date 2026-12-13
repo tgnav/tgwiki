@@ -9,8 +9,8 @@ const frontmatter = usePageFrontmatter();
   <Layout>
     <template #sidebarTop v-if="!frontmatter.home && frontmatter.sidebar !== false">
       <div class="sidebar-top-box">
-        <a href="https://fxvpn.app/zh/register?inviteCode=bXhcpt" target="_blank" rel="noopener noreferrer">
-          <img class="sidebar-top-img" src="/assets/feixing.jpg" alt="飞星VPN" />
+        <a href="https://t.me/tgnav0bot" target="_blank" rel="noopener noreferrer">
+          <img class="sidebar-top-img" src="https://cdn.jsdelivr.net/gh/tgwiki/images/ads.jpg" alt="广告位招商" />
         </a>
       </div>
     </template>

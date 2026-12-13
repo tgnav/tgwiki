@@ -1,6 +1,7 @@
 import { defineClientConfig } from 'vuepress/client';
 import Layout from "./layouts/Layout.vue";
 import aiLayout from "./layouts/aiLayout.vue";
+import DemoVideo from "./components/DemoVideo.vue";
 
 function reloadScript(url: string): void {
   // 确保这段代码只在浏览器环境中执行，因为 'document' 和 'window' 在 Node.js (SSR) 中不存在
@@ -36,6 +37,7 @@ export default defineClientConfig({
   },
   // enhance 钩子用于增强 Vue 应用实例、路由器等
   enhance({ app, router, siteData }) {
+    app.component("DemoVideo", DemoVideo);
     // router.beforeEach 钩子在路由切换前触发
     router.beforeEach((to, from) => {
       // 您的 beforeEach 逻辑，通常不涉及 DOM 操作，无需额外判断

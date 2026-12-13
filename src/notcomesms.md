@@ -15,7 +15,7 @@ head:
 
 ::: tip
 
-您可以尝试使用 [Telegram X](https://play.google.com/store/apps/details?id=org.thunderdog.challegram) 获取验证码。经测试，Telegram X的短息验证码获取率更高，速度更快！
+您可以尝试使用 [Telegram X](https://play.google.com/store/apps/details?id=org.thunderdog.challegram) 获取验证码。经测试，Telegram X的短信验证码获取率更高，速度更快！
 
 如果仍无法收到验证码，则可以考虑购买境外号码或使用 [接码平台](https://sms-activate.org/?ref=3073106) 注册。
 

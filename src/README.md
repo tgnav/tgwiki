@@ -70,8 +70,12 @@ highlights:
         link: /createsticker.html
       - title: 创建机器人
         icon: robot
-        details: 依照Bot Api编写自己的机器人
+        details: 依照Bot API编写自己的机器人
         link: /createrobot.html
+      - title: 手表端使用
+        icon: clock
+        details: 在 Apple Watch 与 Wear OS 手表上收发消息
+        link: /smartwatch.html
       - title: 对话分组
         icon: folder-open
         details: 设置对话分组，分类整理对话列表
@@ -83,7 +87,7 @@ highlights:
       - title: 私聊机器人搭建
         icon: reply-all
         details: 搭建私聊机器人，方便被双向限制的用户私聊
-        link: /livegram.html
+        link: /relaygo.html
       - title: 小程序
         icon: window-restore
         details: 创建Web应用程序，提供无缝且灵活的用户体验
@@ -91,10 +95,10 @@ highlights:
       - title: 频道/群组助推
         icon: bolt
         details: 通过助推帮助频道/群组开启更多功能
-        link: /boost.html
+        link: /boost.html.html
       - title: 第三方客户端
         icon: wand-magic-sparkles
-        details: 第三方客户端通过Api编写，加入了一些额外的功能
+        details: 第三方客户端通过API编写，加入了一些额外的功能
         link: /thirdparty.html
       - title: 隐私设置
         icon: shield-halved
@@ -104,6 +108,10 @@ highlights:
         icon: comment-sms
         details: 注册登录时没有收到验证码的解决方案
         link: /notcomesms.html
+      - title: 找回账号
+        icon: life-ring
+        details: 通过官方 restore 页面找回被盗或无法登录的账号
+        link: /restore.html
       - title: 解除私聊限制
         icon: user-lock
         details: 无法主动发送私聊消息的申诉步骤
@@ -228,8 +236,12 @@ highlights:
         link: /createsticker.html
       - title: 创建机器人
         icon: robot
-        details: 依照Bot Api编写自己的机器人
+        details: 依照Bot API编写自己的机器人
         link: /createrobot.html
+      - title: 手表端使用
+        icon: clock
+        details: 在 Apple Watch 与 Wear OS 手表上收发消息
+        link: /smartwatch.html
 
   - header: 高级功能
     description: Telegram的高级功能介绍，教你玩转Telegram
@@ -272,7 +284,7 @@ highlights:
       - title: 频道/群组助推
         icon: bolt
         details: 通过助推帮助频道/群组开启更多功能
-        link: /boost
+        link: /boost.html
       - title: 频道创收
         icon: coins
         details: 频道广告收入分成，发布付费媒体赚取星币
@@ -295,12 +307,24 @@ highlights:
         link: /shortcut.html
       - title: 第三方客户端
         icon: wand-magic-sparkles
-        details: 第三方客户端通过Api编写，加入了一些额外的功能
+        details: 第三方客户端通过API编写，加入了一些额外的功能
         link: /thirdparty.html
       - title: Fragment
         icon: hand-holding-dollar
         details: Fragment拍卖平台及TON加密货币介绍
         link: /fragment.html
+      - title: Telegram社区
+        icon: people-group
+        details: 将同主题的群组、频道与机器人聚合成统一社区
+        link: /communities.html
+      - title: 内置AI与Cocoon
+        icon: wand-magic-sparkles
+        details: AI文本编辑、长文摘要、群守卫与访客AI机器人
+        link: /ai-tools.html
+      - title: Telegram Serverless
+        icon: cloud
+        details: 基于官方 V8 沙盒免服务器部署 Bot 与 Mini App
+        link: /serverless.html
 
   - header: 设置与帮助
     description: Telegram各项设置说明，Telegram常见问题
@@ -332,6 +356,10 @@ highlights:
         icon: comment-sms
         details: 注册登录时没有收到验证码的解决方案
         link: /notcomesms.html
+      - title: 找回账号
+        icon: life-ring
+        details: 通过官方 restore 页面找回被盗或无法登录的账号
+        link: /restore.html
       - title: 账号被冻结
         icon: snowflake
         details: 账号因违反服务协议而被官方停用的申诉步骤

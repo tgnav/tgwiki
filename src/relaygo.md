@@ -53,7 +53,7 @@ RelayGo 基于 Telegram Topics 机制实现「私聊 → 群组话题」的消�
 ### 方法一：集中托管
 
 1. 根据 [教程内容](./createrobot.html) 创建一个机器人，复制机器人 token 。在 `Bot Settings` 中关闭 `Group Privacy` 。
-2. 私聊 [@RelayGoBot](https://t.me/RelayGoBot) 发送  `/add` {token} 等待机器人响应。
+2. 私聊 [@RelayGoBot](https://t.me/RelayGoBot) 发送 `/add` {token} 等待机器人响应。
 3. 创建一个群组，在 `群组设置` 中开启 `话题模式`（Topics） 。
 4. 将你的机器人添加到群组，并设为管理员，必须授予 `管理话题` 权限。
 5. 一般情况下，机器人会自动绑定群组。如果自动绑定没有生效，请在群组中发送 `/bind` 手动绑定
@@ -69,4 +69,4 @@ RelayGo 基于 Telegram Topics 机制实现「私聊 → 群组话题」的消�
 
 RelayGo 采用 Serverless 架构，无需服务器即可部署，零成本且易于上手。
 
-项目 GitHub 仓库给出了 [详细的部署教程](https://github.com/abcxyz-123456/RelayGo/blob/main/DEPLOY.md) ，此处不在赘述。
+项目 GitHub 仓库给出了 [详细的部署教程](https://github.com/abcxyz-123456/RelayGo/blob/main/DEPLOY.md) ，此处不再赘述。

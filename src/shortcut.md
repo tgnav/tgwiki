@@ -16,13 +16,13 @@ Telegram桌面端（Telegram Desktop）支持丰富的快捷键，您可以通�
 - 锁屏：`Ctrl`+`L`
 - 最小化：`Ctrl`+`M`
 - 关闭窗口：`Ctrl`+`W` / `Ctrl`+`F4`
-- 结束进程：`Crtl`+`Q`
+- 结束进程：`Ctrl`+`Q`
 
 ## 聊天文件夹及对话相关
 
 - 已保存的消息：`Ctrl`+`0`
 - 所有对话列表：`Ctrl`+`1`
-- 聊天文件夹1~6 ：`Ctrl`+`1`~`6`
+- 聊天文件夹 1~5：`Ctrl`+`2`~`6`
 - 最后一个文件夹：`Ctrl`+`8`
 - 已归纳的对话：`Ctrl`+`9`
 - 已读此对话：`Ctrl`+`R`
@@ -30,7 +30,7 @@ Telegram桌面端（Telegram Desktop）支持丰富的快捷键，您可以通�
 - 上一对话：`Ctrl`+`Shift`+`Tab` / `Ctrl`+`Backtab` / `Ctrl`+`PageUp` / `Alt`+`上箭头`
 - 第一个对话：`Ctrl`+`Alt`+`Home`
 - 最后一个对话：`Ctrl`+`Alt`+`End`
-- 下一文件夹 ：`Ctrl`+`Shift`+`下箭头`
+- 下一文件夹：`Ctrl`+`Shift`+`下箭头`
 - 上一文件夹：`Ctrl`+`Shift`+`上箭头`
 - 回复对话内上一条消息：`Ctrl`+`上箭头`
 - 回复对话内下一条消息：`Ctrl`+`下箭头`
@@ -47,6 +47,10 @@ Telegram桌面端（Telegram Desktop）支持丰富的快捷键，您可以通�
 ## 文本格式快捷键
 
 在键入消息窗口单击右键即可查看，在此不再赘述。
+
+## iPad 快捷键
+
+- 发送消息：`Cmd (⌘)`+`Enter`（自 Telegram `12.5` 起，使用外接键盘时支持）
 
 ::: tip
 

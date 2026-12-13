@@ -5,7 +5,7 @@ description: Telegraph是由Telegram推出的一个极简的匿名内容发布�
 head:
   - - meta
     - name: keywords
-      content: Telegraph,Telegraph简介,Telegraph发布,Telegraph修改,Telegraph排版,Telegraph发布文章,Telegraph修改文章,Telegraph使用方法,Telegrah使用技巧,Telegram功能
+      content: Telegraph,Telegraph简介,Telegraph发布,Telegraph修改,Telegraph排版,Telegraph发布文章,Telegraph修改文章,Telegraph使用方法,Telegraph使用技巧,Telegram功能
 ---
 
 Telegraph是一个极简的匿名内容发布工具。
@@ -55,7 +55,7 @@ Telegraph是一个极简的匿名内容发布工具。
 3. 选择`My posts`，点击文章的标题
 
  - 电脑：自动跳转到浏览器打开，然后在右上角找到`EDIT`
- - 手机：点击界面的右上角3个点，选择`Open in…`用浏览器打开，滑倒文章底部即可看到 `EDIT`
+ - 手机：点击界面的右上角3个点，选择`Open in…`用浏览器打开，滑到文章底部即可看到 `EDIT`
 
 ::: details 操作演示
 
@@ -74,7 +74,7 @@ Telegraph默认URL = `https://telegra.ph`/`首次输入的标题`-`首次发表�
 1. 首次编辑请使用英文标题：
    - 英文单词全部小写：`10 reasons to choose the telegraph`
    - 把the、a、an等去掉：`10 reasons to choose telegraph`
-   - 用连字符 `-` 代替标点和空格：`10-reasons-to-choose-telegraph；
+   - 用连字符 `-` 代替标点和空格：`10-reasons-to-choose-telegraph`；
    - 是否可以精简或者采用另外一种翻译：`why-telegraph`
 2. 再用 `Edit` 功能修改标题为中文：`选择Telegraph的10个理由`
 

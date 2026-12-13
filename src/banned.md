@@ -4,7 +4,7 @@ description: 登录时候提示“此手机号码已被封禁”，说明账号�
 head:
   - - meta
     - name: keywords
-      content: Telegram封禁,Telegram号码被封禁,Telegram申请解封,Telegram登录时提示号码被封禁,Telegram防止被封号,TG号码被封禁,TG申请解封,TG防止被封号,电报号码被封禁,电报申请解封,电报防止被号
+      content: Telegram封禁,Telegram号码被封禁,Telegram申请解封,Telegram登录时提示号码被封禁,Telegram防止被封号,TG号码被封禁,TG申请解封,TG防止被封号,电报号码被封禁,电报申请解封,电报防止被封号
 ---
 
 登录时候提示`This phone number is banned`（`此手机号码已被封禁`），说明此手机号已经被Telegram官方封禁了，不能登录也不能注销。
@@ -49,7 +49,7 @@ Thank you.
 
 邮件中`+1 xxx xxx xxxx`是您Telegram登入手机号，`+1`是指国际区号，中国是`+86`，千万别弄错了。邮件寄出后大概1~7天Telegram就可以正常登录了，前提是您封号的原因不是严重违规。
 
-Telegram官方客服人员非常少，所以三个邮箱多次重复发送（轰炸）可以提高解封概率。
+Telegram官方客服人员非常少，所以向以上四个邮箱多次重复发送（轰炸）可以提高解封概率。
 
 :::
 
@@ -61,7 +61,7 @@ Telegram官方客服人员非常少，所以三个邮箱多次重复发送（轰
 
 ```
 Dear Sir/Madam,
-My number +1 xxx xxx xxxx been banned and i am not able to figure out the reason for supension. Please help me to recover my account.
+My number +1 xxx xxx xxxx has been banned and I am not able to figure out the reason for suspension. Please help me to recover my account.
 Thank you.
 ```
 

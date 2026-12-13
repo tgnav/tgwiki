@@ -25,6 +25,12 @@ Telegram星币（Telegram Stars）是Telegram应用内使用的虚拟货币。�
 
 这开辟了频道和业务自动化的新方法，或者构建图像生成、视频升级等可持续服务。
 
+::: details 操作演示（Telegram 星币用途）
+
+<DemoVideo src="/assets/demo/telegram-stars.mp4" vtt="/assets/demo/telegram-stars.vtt" caption="使用 Telegram Stars 在机器人与小程序内购买数字商品与服务" />
+
+:::
+
 ### 赠送礼品
 
 Telegram用户现在可以互相发送Telegram Stars礼物——用动画艺术作品和自定义消息庆祝节日并祝贺联系人。
@@ -34,6 +40,23 @@ Telegram用户现在可以互相发送Telegram Stars礼物——用动画艺术�
 发送礼物时，您可以选择隐藏您的名字。收件人仍然会知道是谁发送的，但如果礼物显示在他们的个人资料上，其他人将不会看到您的名字。
 
 部分限量礼物支持付费升级为NFT（非同质化代币），升级后将获得唯一编号，您可以将该礼物佩戴在个人资料上，同时支持将NFT转让给其他用户，但转让需要支付手续费。
+
+2026 年 2 月与 8 月起，礼物系统进一步新增了以下玩法：
+
+- **礼物合成（Gift Crafting）**：可将特定礼物合成为全新款式或更高稀有度的收藏礼物。
+- **签名礼物（Signed Gifts）**：在礼物市场（Telegram Marketplace）购买稀有升级礼物赠送给他人时（打开对方资料页 -> 菜单 -> `发送礼物` -> 筛选 `Collectible / 收藏品`），支持附上您的个人签名与留言。
+
+::: details 操作演示（礼物合成 Gift Crafting）
+
+<DemoVideo src="/assets/demo/gift-crafting.mp4" vtt="/assets/demo/gift-crafting.vtt" caption="在个人主页将同系列收藏礼物合成为更稀有款式" />
+
+:::
+
+::: details 操作演示（签名礼物）
+
+<DemoVideo src="/assets/demo/signed-gifts.mp4" vtt="/assets/demo/signed-gifts.vtt" caption="在礼物市场赠送稀有收藏礼物并附上个人签名" />
+
+:::
 
 ## 购买星币
 

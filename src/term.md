@@ -19,12 +19,12 @@ head:
 
    最新版本的Telegram Desktop和macOS版Telegram已支持显示UID。
 
-   - Telegram Desktop: 左上角菜单 > `设置` (`Settings`) > `高级` (`Advanced`) > `实验性设置` (`Experiment Settings`) > `Show Peer IDs in Profile`
+   - Telegram Desktop: 左上角菜单 > `设置` (`Settings`) > `高级` (`Advanced`) > `实验性设置` (`Experimental Settings`) > `Show Peer IDs in Profile`
    - macOS 版 Telegram: `设置` (`Settings`) > `通用` (`General`) > `Show Peer IDs in Profile`
 
    :::
 
-3. 可以使用机器人查看，比如：[@getidsbot](https://t.me/getidsbot) [@Sean_Bot](https://t.me/Sean_Bot) [@userinfobot](https://t.me/userinfobot) [ @username_to_id_bot](https://t.me/username_to_id_bot)
+2. 可以使用机器人查看，比如：[@getidsbot](https://t.me/getidsbot) [@Sean_Bot](https://t.me/Sean_Bot) [@userinfobot](https://t.me/userinfobot) [@username_to_id_bot](https://t.me/username_to_id_bot)
 
     ::: details 操作演示
 
@@ -32,7 +32,7 @@ head:
 
     :::
 
-4. 使用第三方客户端查看。
+3. 使用第三方客户端查看。
 
    ::: info
 

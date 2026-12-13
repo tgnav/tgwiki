@@ -1,6 +1,6 @@
 ---
 title: 联系官方
-description: 本文列举了Telegram官方的联系方式，介绍了如何联系Telegram官方。您可以在这里找到Tele发官方的各种联系方式。
+description: 本文列举了Telegram官方的联系方式，介绍了如何联系Telegram官方。您可以在这里找到Telegram官方的各种联系方式。
 head:
   - - meta
     - name: keywords
@@ -15,7 +15,7 @@ head:
 - API文档：[https://core.telegram.org](https://core.telegram.org)
 - 机器人支持：[@BotSupport](https://t.me/BotSupport)
 - 官方Twitter：[https://twitter.com/telegram](https://twitter.com/telegram)
-- 登陆问题，找Twitter：[https://twitter.com/smstelegram](https://twitter.com/smstelegram)
+- 登录问题，找Twitter：[https://twitter.com/smstelegram](https://twitter.com/smstelegram)
 - 登录常见问题：[https://telegra.ph/Common-Login-Problems-03-12](https://telegra.ph/Common-Login-Problems-03-12)
 
 ## 官方邮箱

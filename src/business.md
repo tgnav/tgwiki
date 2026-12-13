@@ -1,6 +1,6 @@
 ---
 title: Business
-description: Telegram于10.9.1版本中推出了Telegram企业版（Telegram Business）。本文介绍了Telegram大商业版的专属功能，以及如何开通Telegram企业版。
+description: Telegram于10.9.1版本中推出了Telegram企业版（Telegram Business）。本文介绍了Telegram商业版的专属功能，以及如何开通Telegram企业版。
 head:
   - - meta
     - name: keywords
@@ -35,13 +35,19 @@ Telegram于`10.9.1`版本中推出了Telegram企业版（Telegram Business），
 
   ::: tip
 
-  您可以创建单独的对话链接，当其他用户点击链接向您私聊时，会在输入框中显示预设消息。您可以在设置中看的聊天链接的点击次数。
+  您可以创建单独的对话链接，当其他用户点击链接向您私聊时，会在输入框中显示预设消息。您可以在设置中看到聊天链接的点击次数。
 
   :::
 
-::: details 界面截图
+::: details 操作演示（快捷回复 Quick Replies）
 
-![android-business.jpg](https://cdn.jsdelivr.net/gh/tgwiki/images/android/business.jpg)
+<DemoVideo src="/assets/demo/business-quick-replies.mp4" vtt="/assets/demo/business-quick-replies.vtt" caption="Telegram 企业版：通过 / 快捷指令一键发送预设图文与文件回复" />
+
+:::
+
+::: details 操作演示（欢迎与离线自动回复）
+
+<DemoVideo src="/assets/demo/business-greeting.mp4" vtt="/assets/demo/business-greeting.vtt" caption="Telegram 企业版：新用户首次私聊时自动发送欢迎消息" />
 
 :::
 

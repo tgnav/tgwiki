@@ -9,7 +9,7 @@ head:
 
 1. 在 Telegram 客户端中，可以为个人、群组、频道、机器人生成二维码，方便分享给其他人。
 
-2. 自Android/iOS 版Telegram `11.6`版本起，Telegram支持扫描指向公开链接的二维码。用户可以通过拍摄“动态 (Stories)”的相机扫描。需要注意的是，大多数地区的用户需要订阅Telegram Premium后才能使用动态功能。
+2. 自Android/iOS 版Telegram `11.6`版本起，Telegram支持扫描指向公开链接的二维码。用户可以通过拍摄“动态 (Stories)”的相机扫描。目前所有用户均已可使用动态功能（非大会员用户有每日发布数量限制）。
 
    ::: details 操作演示
 

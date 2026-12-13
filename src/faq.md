@@ -37,7 +37,7 @@ Telegram官方不会主动联系你！Telegram不存在中文客服！只有手�
 
 ### 无法发送私聊消息？
 
-Telegram给某人发送私聊消息时遇到如下提示： `Sorry, you can only send messages to mutual contacts at the momet.` 中文： `抱歉，目前您被限制无法主动发起私聊消息。`或`抱歉，您现在只能给双向联系人发送消息。` 详情参阅 [此处](./spam.html) 。
+Telegram给某人发送私聊消息时遇到如下提示： `Sorry, you can only send messages to mutual contacts at the moment.` 中文： `抱歉，目前您被限制无法主动发起私聊消息。`或`抱歉，您现在只能给双向联系人发送消息。` 详情参阅 [此处](./spam.html) 。
 
 ### 无法加群/频道？
 
@@ -56,7 +56,7 @@ Telegram给某人发送私聊消息时遇到如下提示： `Sorry, you can only
 
 私人频道/群组需要通过邀请链接加入，如果您没有加入私人频道/群组，您将无法查看该频道/群组的消息。
 
-一些公开频道被封禁后打开会也提示这个。
+一些公开频道被封禁后打开也会提示这个。
 
 ### "无法访问该对话"？
 
@@ -102,6 +102,6 @@ Telegram于`10.9.1`版本中推出了Telegram商业版（Telegram Business），
 
 ::: tip
 
-本页内容仍需完善。点击下面的”编辑此页“按钮，协助我们！
+本页内容仍需完善。点击下面的“编辑此页”按钮，协助我们！
 
 :::
