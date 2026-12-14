@@ -1,6 +1,6 @@
 ---
 title: 收藏夹
-description: Telegram有一个多平台同步，内容格式不限的收藏夹。收藏夹内单个文件最大2000MB。本文介绍了如何使用Telegram收藏夹。
+description: 介绍 Telegram 收藏夹（Saved Messages）的多平台同步与不限格式存储特点（单文件最大 2000MB，大会员 4000MB），以及各端快速打开与使用方法。
 head:
   - - meta
     - name: keywords

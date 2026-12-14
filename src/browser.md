@@ -1,6 +1,6 @@
 ---
 title: 内置浏览器
-description: 新版Telegram中，添加了内置浏览器功能，用户可以直接使用内置浏览器在Telegram内打开任何链接，而无需跳转到外部浏览器。
+description: 介绍 Telegram 内置浏览器的多标签页浏览、网页书签、即时预览与去中心化站点访问等功能，以及开启或关闭内置浏览器的设置方法。
 head:
   - - meta
     - name: keywords

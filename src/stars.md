@@ -1,6 +1,6 @@
 ---
 title: Telegram星币
-description: Telegram星币（Telegram Stars）是Telegram应用内使用的虚拟货币。用户可以使用星币支持创作者、赠送礼品、购买数字商品和服务等。
+description: 介绍 Telegram 星币（Stars）的获取与用途，包括赞赏频道创作者、购买数字商品与服务、赠送及升级收藏品礼物（NFT）、官方礼物市场交易、礼物合成与签名礼物。
 head:
   - - meta
     - name: keywords

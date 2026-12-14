@@ -1,6 +1,6 @@
 ---
 title: 管理群组
-description: 群组是一种常用的聊天方式，Telegram支持至多20万人的群组。本文介绍了Telegram管理群组的方法，开启话题功能，查看近期操作，设置成员权限以及创建邀请链接。
+description: 介绍 Telegram 群组设置与管理方法，包括群组类型、话题分区、成员权限与邀请链接、近期操作日志、群成员标签、原生欢迎消息、群内临时消息及反垃圾设置。
 head:
   - - meta
     - name: keywords

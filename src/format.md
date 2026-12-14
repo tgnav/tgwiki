@@ -1,6 +1,6 @@
 ---
 title: 消息格式
-description: Telegram消息支持多种格式，例如富文本消息、引用回复、链接预览等。本文介绍了如何发送富文本消息，引用回复特定内容，以及调整链接预览。
+description: 介绍 Telegram 消息格式与编辑技巧，包括富文本排版、Premium 可视化富文本编辑器、引用回复、链接预览调整、定时与静默消息、智能日期时间格式及待办清单（Checklists）。
 head:
   - - meta
     - name: keywords

@@ -1,6 +1,6 @@
 ---
 title: 图片排版
-description: 本文介绍了Telegram在发送图片消息时如何添加文字说明，以文件格式发送图片，调整文本位置，编辑图片样式，以及对图片重新排序。
+description: 本文介绍了 Telegram 发送图片时的排版与编辑技巧，包括添加说明文字、发送原图、调整文字位置、编辑与重排相册图片，以及发送与浏览 Live Photos 动态照片。
 head:
   - - meta
     - name: keywords

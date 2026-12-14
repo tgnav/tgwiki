@@ -1,6 +1,6 @@
 ---
 title: 消息翻译
-description: 消息不是中文，看不懂？本文介绍了Telegram翻译消息内容的几种方法，您可以使用Telegram自带的Google翻译、翻译机器人或者是外部工具进行翻译。
+description: 介绍在 Telegram 各平台客户端中翻译消息内容的方法，涵盖官方内置消息翻译、发送前使用内置 AI 翻译与改写、翻译机器人及第三方工具方案。
 head:
   - - meta
     - name: keywords

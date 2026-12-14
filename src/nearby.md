@@ -1,6 +1,6 @@
 ---
 title: 附近的人和群组
-description: Telegram 曾提供“附近的人和附近的群组”功能，现已于 10.15.0 版本中正式移除。访问 TGwiki - Telegram 知识库，了解更多 Telegram 使用说明。
+description: 说明 Telegram 曾提供的“附近的人和附近的群组”功能历史与现状，该功能已于 10.15.0 版本中正式下线移除。
 head:
   - - meta
     - name: keywords

@@ -1,6 +1,6 @@
 ---
 title: 删除账号
-description: 本文介绍了如何删除您的Telegram账号，包括手动删除账号、自动删除账号。访问TGwiki - Telegram知识库，了解更多Telegram使用技巧。
+description: 介绍永久注销与删除 Telegram 账号的方法，包括通过官方页面立即手动删除账号、设置不活跃自动注销期限以及删号前的注意事项。
 head:
   - - meta
     - name: keywords

@@ -1,6 +1,6 @@
 ---
 title: 频道创收
-description: 从2024年4月份开始，Telegram团队为内容创作者引入奖励系统，通过该系统，Telegram频道的所有者现在可以获得频道展示广告所获收入的50%。
+description: 介绍 Telegram 频道与群组的多种创收方式，包括 50% 广告收入分成、基于 TON 的官方广告、发布付费媒体赚取星币、小程序联盟计划以及群组与频道付费消息机制。
 head:
   - - meta
     - name: keywords

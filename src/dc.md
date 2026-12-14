@@ -1,6 +1,6 @@
 ---
 title: DC说明
-description: Telegram在世界各地部署有5个数据中心（DC）。本文介绍了各个数据中心所在的地理位置，以及如何查看自己账号所在的数据中心（DC）。访问TGwiki - Telegram知识库，了解更多Telegram使用技巧。
+description: 介绍 Telegram 全球 5 个数据中心（DC）的地理分布与分配规则，说明查询账号所属 DC 的多种方法，以及为 Telegram 单独配置代理策略组的实用说明。
 head:
   - - meta
     - name: keywords

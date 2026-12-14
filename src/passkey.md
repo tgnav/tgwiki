@@ -1,7 +1,7 @@
 ---
 title: 通行密钥
 lang: zh-CN
-description: Telegram新增了通行密钥认证作为登录方式，目前正面向全球范围推出。本文介绍了Telegram创建通行密钥的步骤和如何使用通行密钥。
+description: Telegram 支持使用通行密钥（Passkey）免短信验证码快捷登录账号。本文介绍了创建通行密钥的条件、设置步骤、登录方式及相关注意事项。
 head:
   - - meta
     - name: keywords

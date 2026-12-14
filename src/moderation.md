@@ -1,6 +1,6 @@
 ---
 title: 内容审查
-description: Telegram于2025年初加强了内容审查，并对违反用户协议的频道/群组（包括色情、暴力、版权问题等）进行限制，严重的会直接删除。本文介绍了Telegram的内容审查制度与自动检测机制。
+description: 自 2024 年 10 月起，Telegram 加强了对违规频道与群组的内容审查与处置。本文介绍了 Telegram 的内容审查制度、非法内容自动检测机制、用户举报处理及封禁上诉说明。
 head:
   - - meta
     - name: keywords

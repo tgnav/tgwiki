@@ -1,6 +1,6 @@
 ---
 title: 代理设置
-description: Telegram连接失败？本文提供了Telegram代理设置的有关说明，向您介绍如何修改Telegram代理设置，添加内置代理。
+description: 介绍 Telegram 桌面端、macOS 与移动端的代理配置方法，以及原生 MTProto / SOCKS5 内置代理的一键导入、手动配置、赞助商频道机制与隐私边界说明。
 head:
   - - meta
     - name: keywords

@@ -1,6 +1,6 @@
 ---
 title: 动态功能
-description: 用户可以拍摄或选择一张图或一段视频发布到动态（Stories），其他用户可以点赞、评论、转发。本文介绍了Telegram如何发布动态，以及Telegram频道、群组如何开启动态。
+description: 介绍 Telegram 动态（Stories）的发布与查看方式，包括动态专辑（Story Albums）、直播动态（Live Stories）、Premium 专享权益以及频道和群组开启动态的条件。
 head:
   - - meta
     - name: keywords

@@ -1,6 +1,6 @@
 ---
 title: 找出群管理员
-description: 本文介绍了如何找出Telegram群组管理员。访问TGwiki - Telegram知识库，了解更多Telegram使用技巧。
+description: 介绍快速查找 Telegram 群组管理员与群主的多种实用方法，包括成员列表查看、隐藏成员列表场景排查及其他辅助技巧。
 head:
   - - meta
     - name: keywords

@@ -1,6 +1,6 @@
 ---
 title: 快捷键
-description: Telegram桌面端支持丰富的快捷键，您可以通过快捷键迅速完成操作。本文介绍了Telegram Desktop的常用快捷键。
+description: 整理 Telegram Desktop 桌面端与 iPad 端的常用快捷键，涵盖基础操作、对话与聊天文件夹切换、媒体播放控制及文本排版格式快捷键。
 head:
   - - meta
     - name: keywords
