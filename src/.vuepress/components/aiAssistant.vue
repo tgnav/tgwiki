@@ -588,7 +588,7 @@ onUnmounted(() => {
       <div class="header-info">
         <div class="assistant-title-row">
           <h1 v-if="mode === 'page'" class="assistant-title">
-            TGwikiAI（测试版）
+            TGwikiAI
           </h1>
           <h2 v-else class="assistant-title">TGwikiAI</h2>
           <span v-if="userTurnCount > 0" class="header-turn-count">
