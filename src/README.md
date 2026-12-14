@@ -2,12 +2,13 @@
 home: true
 icon: home
 title: 主页
+description: TGwiki (Telegram Wiki) - Telegram知识库，由TGNAV打造的高质量Telegram知识库，汇集了Telegram常用功能介绍、客户端设置、安全隐私与机器人开发指南，帮助用户更全面地使用Telegram。
 head:
   - - meta
     - name: keywords
       content: TGwiki,Telegram Wiki,Telegram知识库,Telegram使用说明,Telegram教程,Telegram功能介绍,Telegram设置,Telegram使用技巧,TG知识库,TG使用说明,TG教程,TG功能介绍,TG设置,TG使用技巧,电报知识库,电报使用说明,电报教程,电报功能介绍,电报设置,电报使用技巧
 heroImage: ./assets/icon/logo.svg
-heroImageDark: ./assets/icon/logo2.svg
+heroImageDark: ./assets/icon/logo.svg
 bgImage: ./assets/image/0-light.svg
 bgImageDark: ./assets/image/0-dark.svg
 bgImageStyle:
@@ -179,6 +180,10 @@ highlights:
         icon: users-gear
         details: Telegram群组设置和管理
         link: /managegroup.html
+      - title: 管理频道
+        icon: sliders
+        details: Telegram频道设置、权限、欢迎消息与频道私信投稿管理
+        link: /managechannel.html
       - title: 评论功能
         icon: comments
         details: 在频道消息下方显示评论区
@@ -219,6 +224,14 @@ highlights:
         icon: camera-retro
         details: 发布动态，动态将显示在对话列表上方标题处
         link: /stories.html     
+      - title: News 信息流
+        icon: newspaper
+        details: 独立频道阅读标签页，支持 Added 时间线与 For You 推荐流
+        link: /news.html
+      - title: 语音与视频通话
+        icon: phone
+        details: 端到端加密 1 对 1 通话与最多 200 人的群组通话
+        link: /calls.html
       - title: 对话分组
         icon: folder-open
         details: 设置对话分组，分类整理对话列表
@@ -325,6 +338,10 @@ highlights:
         icon: cloud
         details: 基于官方 V8 沙盒免服务器部署 Bot 与 Mini App
         link: /serverless.html
+      - title: MTProto 协议
+        icon: lock
+        details: 了解 Telegram 自研加密通信协议架构与安全机制
+        link: /mtproto.html
 
   - header: 设置与帮助
     description: Telegram各项设置说明，Telegram常见问题

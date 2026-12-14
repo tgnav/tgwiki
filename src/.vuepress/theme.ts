@@ -9,7 +9,7 @@ export default hopeTheme({
     name: "TGwiki",
   },
   logo: "/assets/icon/logo.svg",
-  logoDark: "/assets/icon/logo2.svg",
+  logoDark: "/assets/icon/logo.svg",
   repo: "tgnav/tgwiki",
   docsDir: "src",
   copyright: false,
@@ -116,23 +116,55 @@ export default hopeTheme({
     components: {
       components: ["Badge", "VPCard"],
     },
+    seo: {
+      fallBackImage: "https://wiki.tgnav.org/assets/tgwiki.png",
+      canonical: "https://wiki.tgnav.org",
+      twitterID: "@TGNAVteam",
+      ogp: (ogp, page) => ({
+        ...ogp,
+        "twitter:card": "summary_large_image" as const,
+        "twitter:site": "@TGNAVteam",
+        "twitter:creator": "@TGNAVteam",
+        "twitter:image:alt": ogp["og:title"] || page.title,
+      }),
+      customHead: (head) => {
+        const hasTwitterImage = head.some(
+          ([tag, attrs]) =>
+            tag === "meta" &&
+            (attrs?.name === "twitter:image" || attrs?.name === "twitter:image:src")
+        );
+        if (!hasTwitterImage) {
+          const ogImage = head.find(
+            ([tag, attrs]) => tag === "meta" && attrs?.property === "og:image"
+          )?.[1]?.content;
+          if (typeof ogImage === "string" && ogImage) {
+            head.push(["meta", { name: "twitter:image", content: ogImage }]);
+          }
+        }
+      },
+    },
+    sitemap: {
+      excludePaths: ["/404.html"],
+    },
     icon: {
       assets: "fontawesome-with-brands",
     },
     notice: [
       {
         path: "/",
-        title: "TGwiki已更新",
-        content: "我们更新了文档内容并启用了新域名：wiki.tgnav.org。<br/>TGwiki维护需要巨大成本，欢迎您在条件允许范围内赞助我们。",
+        key: "202612-tgwikiai",
+        showOnce: true,
+        title: "TGwiki 已更新",
+        content: "我们更新了文档内容并推出了AI助手，您可以点击悬浮按钮使用。<br/>欢迎关注我们的Twitter账号获取最新动态。",
         actions: [
           {
-            text: "赞助我们",
-            type: "primary",
-            link: "https://www.tgnav.org/donate/",
+            text: "体验 TGwikiAI",
+            type: "default",
+            link: "/ai.html",
           },
           {
-            text: "关注Twitter",
-            type: "default",
+            text: "关注 Twitter",
+            type: "primary",
             link: "https://www.twitter.com/TGNAVteam",
           },
         ],

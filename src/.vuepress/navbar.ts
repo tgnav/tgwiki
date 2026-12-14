@@ -86,11 +86,6 @@ export default navbar([
         text: "高级功能",
         children: [
           {
-            text: "Telegraph",
-            icon: "indent",
-            link: "/telegraph.html"
-          },
-          {
             text: "私聊机器人搭建",
             icon: "reply-all",
             link: "/relaygo.html"

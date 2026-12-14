@@ -2,6 +2,7 @@ import { defineClientConfig } from 'vuepress/client';
 import Layout from "./layouts/Layout.vue";
 import aiLayout from "./layouts/aiLayout.vue";
 import DemoVideo from "./components/DemoVideo.vue";
+import AiSidePanel from "./components/AiSidePanel.vue";
 
 function reloadScript(url: string): void {
   // 确保这段代码只在浏览器环境中执行，因为 'document' 和 'window' 在 Node.js (SSR) 中不存在
@@ -64,5 +65,5 @@ export default defineClientConfig({
     }
   },
   // rootComponents 选项用于在 Vue 应用的根组件中注册额外的组件
-  rootComponents: [],
+  rootComponents: [AiSidePanel],
 });

@@ -33,6 +33,7 @@ head:
 - 暂时体验 [Telegram Business](./business.html) 的全部功能
 - 在 1 对 1 私聊中开启[禁止分享（Disable Sharing）](./privacy.html#私聊禁止分享-disable-sharing)，限制对方转发、截屏和保存媒体（2026-03 新增）
 - 使用[可视化富文本编辑器](./format.html#可视化富文本编辑器-premium)撰写长文，单条支持最高 `32,768` 字符、表格与正文穿插媒体（2026-07 新增）
+- 抢先体验独立频道阅读标签页 [News 信息流](./news.html)，包含 `Added` 时间线与 `For You` 推荐流（2026-12 新增）
 
 ::: details 界面截图
 

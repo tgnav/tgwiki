@@ -1,86 +1,136 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouteLink, useRouter, useRoutes } from "vuepress/client";
+import { formatMessage, type ReferenceItem } from "../composables/aiMarkdown";
+import {
+  GENERAL_PROMPT_GROUPS,
+  PAGE_PROMPT_TEMPLATES,
+  useAiAssistant,
+  type PageContextPayload,
+} from "../composables/useAiAssistant";
 
-interface ReferenceItem {
-  id: number;
-  path: string;
-  routePath: string;
-  title: string;
-  section?: string;
-  snippet?: string;
-  isInternal: boolean;
+interface TurnstileApi {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      theme?: "auto" | "light" | "dark";
+      size?: "normal" | "compact" | "flexible";
+      callback?: (token: string) => void;
+      "expired-callback"?: () => void;
+      "error-callback"?: () => void;
+    }
+  ) => string;
+  reset: (widgetId?: string) => void;
+  remove: (widgetId?: string) => void;
 }
 
-interface RawApiSource {
-  id?: number;
-  title?: string;
-  section?: string;
-  path?: string;
-  source?: string;
-  snippet?: string;
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
 }
 
-interface ChatMessage {
-  role: "user" | "assistant";
-  text: string;
-  references?: ReferenceItem[];
-  isAI?: boolean;
-  isStreaming?: boolean;
-}
+const props = withDefaults(
+  defineProps<{
+    mode?: "page" | "drawer";
+    currentPage?: PageContextPayload | null;
+  }>(),
+  {
+    mode: "page",
+    currentPage: null,
+  }
+);
 
-const AI_API_BASE = import.meta.env.VITE_AI_API_BASE || "https://wikiapi.tgnav.org";
-const AI_STREAM_URL = `${AI_API_BASE}/ask/stream`;
-const AI_FALLBACK_URL = `${AI_API_BASE}/ask`;
+const emit = defineEmits<{
+  close: [];
+  navigate: [path: string];
+}>();
+
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGuf6LuzhJT8_o8T";
+const TURNSTILE_SCRIPT_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 const router = useRouter();
 const routes = useRoutes();
 
-const question = ref("");
+const {
+  question,
+  conversation,
+  isLoading,
+  isBusy,
+  attachCurrentPage,
+  maxQuestionLength,
+  maxTurns,
+  turnstileToken,
+  turnstileError,
+  isTurnstileCollapsed,
+  showContextFullDialog,
+  userTurnCount,
+  isContextFull,
+  needsTurnstile,
+  currentThinkingText,
+  hydrateAiState,
+  fetchAiConfig,
+  saveConversation,
+  closeDrawer,
+  clearConversation,
+  confirmResetConversation,
+  dismissContextFullDialog,
+  stopGeneration,
+  submitQuestion,
+  setTurnstileResetHandler,
+  clearTurnstileResetHandler,
+  startThinkingTimer,
+} = useAiAssistant();
+
 const conversationAreaRef = ref<HTMLElement | null>(null);
-const conversation = ref<ChatMessage[]>([
-  {
-    role: "assistant",
-    text: "您好！我是 TGwikiAI，基于 TGwiki 文档内容为您提供解答。请问有什么可以帮助到您？",
-    isAI: false,
-  },
-]);
-const isLoading = ref(false);
-const isStreaming = ref(false);
 const selectedCitation = ref<{ msgIndex: number; id: number } | null>(null);
 const hoveredCitation = ref<{ msgIndex: number; id: number } | null>(null);
+const activeCitationCard = ref<{
+  msgIndex: number;
+  refItem: ReferenceItem;
+  top: number;
+  left: number;
+  placement: "top" | "bottom";
+} | null>(null);
+let cardCloseTimer: number | null = null;
 
-const MAX_QUESTION_LENGTH = 100;
-const isBusy = computed(() => isLoading.value || isStreaming.value);
+const turnstileContainerRef = ref<HTMLElement | null>(null);
+let turnstileWidgetId: string | null = null;
+let turnstileCollapseTimer: number | null = null;
 
-const PROMPT_GROUPS: string[][] = [
-  [
-    "Telegram 账号被封禁怎么办？",
-    "如何创建并配置一个 Telegram 机器人？",
-    "怎么开启两步验证保护账号安全？",
-  ],
-  [
-    "Telegram 群组和频道有什么区别？",
-    "如何隐藏手机号和在线状态？",
-    "收不到登录短信验证码怎么解决？",
-  ],
-  [
-    "如何设置代理连接 Telegram？",
-    "Telegram Premium 会员有哪些功能？",
-    "如何导出或备份聊天记录？",
-  ],
-];
 const promptGroupIndex = ref(0);
-const currentPrompts = computed(() => PROMPT_GROUPS[promptGroupIndex.value]);
+const hasPagePrompts = computed(
+  () =>
+    props.mode === "drawer" &&
+    Boolean(props.currentPage) &&
+    attachCurrentPage.value
+);
+
+const totalPromptGroups = computed(() =>
+  hasPagePrompts.value
+    ? GENERAL_PROMPT_GROUPS.length + 1
+    : GENERAL_PROMPT_GROUPS.length
+);
+
+const currentPrompts = computed(() => {
+  const idx = promptGroupIndex.value % totalPromptGroups.value;
+  if (hasPagePrompts.value) {
+    return idx === 0
+      ? PAGE_PROMPT_TEMPLATES
+      : GENERAL_PROMPT_GROUPS[idx - 1];
+  }
+  return GENERAL_PROMPT_GROUPS[idx];
+});
+
+watch(hasPagePrompts, () => {
+  promptGroupIndex.value = 0;
+});
 
 const rotatePrompts = () => {
-  promptGroupIndex.value = (promptGroupIndex.value + 1) % PROMPT_GROUPS.length;
-};
-
-const selectPrompt = (promptText: string) => {
-  if (isBusy.value) return;
-  question.value = promptText;
-  submitQuestion();
+  promptGroupIndex.value =
+    (promptGroupIndex.value + 1) % totalPromptGroups.value;
 };
 
 const handlePromptsWheel = (event: WheelEvent) => {
@@ -90,203 +140,6 @@ const handlePromptsWheel = (event: WheelEvent) => {
     event.preventDefault();
     el.scrollLeft += event.deltaY;
   }
-};
-
-const THINKING_STEPS = [
-  "正在检索 TGwiki 文档...",
-  "正在整理相关答案...",
-];
-const thinkingStepIndex = ref(0);
-const currentThinkingText = computed(() => THINKING_STEPS[thinkingStepIndex.value]);
-
-let thinkingTimer: number | null = null;
-
-const cleanSnippetText = (raw?: string): string => {
-  if (!raw) return "";
-  return raw
-    .replace(/\\([~*_`#[\]])/g, "$1")
-    .replace(/~~([^~]+)~~/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
-};
-
-/**
- * 将路径字符串（如 /limit.html#账号 或 wiki_docs/src/limit.md）规范化为引用条目
- */
-const normalizeDocSource = (
-  rawInput: string,
-  fallbackId: number,
-  extraMeta?: { title?: string; section?: string; snippet?: string }
-): ReferenceItem | null => {
-  const cleaned = rawInput.trim().replace(/^[-*+]\s+/, "").trim();
-  if (!cleaned) return null;
-
-  let labelFromMd = "";
-  let target = cleaned;
-
-  const mdLinkMatch = cleaned.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-  if (mdLinkMatch) {
-    labelFromMd = mdLinkMatch[1].trim();
-    target = mdLinkMatch[2].trim();
-  }
-
-  target = target.replace(/^<|>$/g, "").trim();
-  if (!target) return null;
-
-  if (/^https?:\/\//i.test(target)) {
-    try {
-      const parsed = new URL(target);
-      if (parsed.hostname === "wiki.tgnav.org") {
-        target = parsed.pathname + parsed.hash;
-      } else {
-        return {
-          id: fallbackId,
-          path: target,
-          routePath: target,
-          title: extraMeta?.title || labelFromMd || parsed.hostname + parsed.pathname,
-          section: extraMeta?.section || undefined,
-          snippet: cleanSnippetText(extraMeta?.snippet),
-          isInternal: false,
-        };
-      }
-    } catch {
-      return null;
-    }
-  }
-
-  const hashIndex = target.indexOf("#");
-  const hashPart = hashIndex >= 0 ? target.slice(hashIndex) : "";
-  const rawPath = (hashIndex >= 0 ? target.slice(0, hashIndex) : target)
-    .replace(/\\/g, "/")
-    .replace(/^(?:\.?\/)?(?:wiki_docs\/)?(?:src\/)?/, "")
-    .replace(/^\/+/, "");
-
-  if (!rawPath) {
-    return {
-      id: fallbackId,
-      path: "/" + hashPart,
-      routePath: "/",
-      title:
-        extraMeta?.title ||
-        (routes.value["/"]?.meta?.title as string) ||
-        labelFromMd ||
-        "主页",
-      section: extraMeta?.section || undefined,
-      snippet: cleanSnippetText(extraMeta?.snippet),
-      isInternal: true,
-    };
-  }
-
-  let routePath = rawPath;
-  if (/^(?:README|index)\.md$/i.test(routePath)) {
-    routePath = "/";
-  } else if (/\/(?:README|index)\.md$/i.test(routePath)) {
-    routePath = "/" + routePath.replace(/\/(?:README|index)\.md$/i, "/");
-  } else if (/\.md$/i.test(routePath)) {
-    routePath = "/" + routePath.replace(/\.md$/i, ".html");
-  } else {
-    routePath = "/" + routePath;
-  }
-
-  const matchedRoute = routes.value[routePath];
-  const resolvedTitle =
-    (matchedRoute?.meta?.title as string | undefined)?.trim() ||
-    extraMeta?.title?.trim() ||
-    labelFromMd ||
-    routePath.replace(/^\//, "").replace(/\.html$/, "") ||
-    "主页";
-
-  return {
-    id: fallbackId,
-    path: routePath + hashPart,
-    routePath,
-    title: resolvedTitle,
-    section: extraMeta?.section?.trim() || undefined,
-    snippet: cleanSnippetText(extraMeta?.snippet),
-    isInternal: true,
-  };
-};
-
-/**
- * 规范化新版后端返回的结构化 sources 数组
- */
-const normalizeApiSources = (rawSources: unknown): ReferenceItem[] => {
-  if (!Array.isArray(rawSources)) return [];
-  const result: ReferenceItem[] = [];
-  const seenPaths = new Set<string>();
-
-  for (let i = 0; i < rawSources.length; i++) {
-    const entry = rawSources[i];
-    if (typeof entry === "string") {
-      const item = normalizeDocSource(entry, result.length + 1);
-      if (item && !seenPaths.has(item.path)) {
-        seenPaths.add(item.path);
-        result.push(item);
-      }
-      continue;
-    }
-
-    if (entry && typeof entry === "object") {
-      const obj = entry as RawApiSource;
-      const target = (obj.path || obj.source || "").trim();
-      if (!target) continue;
-      const id =
-        typeof obj.id === "number" && Number.isFinite(obj.id) && obj.id > 0
-          ? obj.id
-          : result.length + 1;
-      const item = normalizeDocSource(target, id, {
-        title: obj.title,
-        section: obj.section,
-        snippet: obj.snippet,
-      });
-      if (item && !seenPaths.has(item.path)) {
-        seenPaths.add(item.path);
-        result.push(item);
-      }
-    }
-  }
-
-  return result;
-};
-
-/**
- * 从回答文本中兼容解析旧版末尾参考文档列表，并与结构化 sources 合并去重
- */
-const parseAnswerAndReferences = (
-  rawAnswer: string,
-  extraSources?: unknown
-): { text: string; references: ReferenceItem[] } => {
-  const structured = normalizeApiSources(extraSources);
-  let bodyText = rawAnswer || "";
-
-  const refBlockRegex =
-    /(?:\r?\n){1,2}(?:---+\r?\n)?(?:📚\s*)?参考文档(?:链接)?[：:]\s*\r?\n([\s\S]+)$/;
-  const match = bodyText.match(refBlockRegex);
-
-  if (match) {
-    bodyText = bodyText.slice(0, match.index).trimEnd();
-    if (structured.length === 0) {
-      const legacyItems: ReferenceItem[] = [];
-      const seen = new Set<string>();
-      const lines = match[1].split(/\r?\n/);
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
-        const itemMatch = trimmed.match(/^(?:[-*+]|\d+\.)\s+(.+)$/);
-        const item = normalizeDocSource(
-          itemMatch ? itemMatch[1] : trimmed,
-          legacyItems.length + 1
-        );
-        if (item && !seen.has(item.path)) {
-          seen.add(item.path);
-          legacyItems.push(item);
-        }
-      }
-      return { text: bodyText, references: legacyItems };
-    }
-  }
-
-  return { text: bodyText, references: structured };
 };
 
 const scrollToBottom = async () => {
@@ -301,8 +154,43 @@ const isTouchDevice = (): boolean =>
   typeof window !== "undefined" &&
   !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+const cancelCardCloseTimer = () => {
+  if (cardCloseTimer !== null) {
+    window.clearTimeout(cardCloseTimer);
+    cardCloseTimer = null;
+  }
+};
+
+const positionCitationCard = (
+  triggerEl: HTMLElement,
+  msgIndex: number,
+  refItem: ReferenceItem
+) => {
+  if (typeof window === "undefined") return;
+  const rect = triggerEl.getBoundingClientRect();
+  const cardWidth = Math.min(280, window.innerWidth - 24);
+  const clampedLeft = Math.max(
+    12,
+    Math.min(rect.left, window.innerWidth - cardWidth - 12)
+  );
+  const showTop = rect.top >= 68;
+  activeCitationCard.value = {
+    msgIndex,
+    refItem,
+    left: clampedLeft,
+    top: showTop ? rect.top - 8 : rect.bottom + 8,
+    placement: showTop ? "top" : "bottom",
+  };
+};
+
+const closeCitationCard = () => {
+  cancelCardCloseTimer();
+  activeCitationCard.value = null;
+};
+
 const clearSelectedCitation = () => {
   selectedCitation.value = null;
+  closeCitationCard();
   if (typeof document !== "undefined") {
     document
       .querySelectorAll(".ai-assistant-container .citation-trigger.is-active")
@@ -310,184 +198,192 @@ const clearSelectedCitation = () => {
   }
 };
 
+const scheduleCardClose = () => {
+  cancelCardCloseTimer();
+  cardCloseTimer = window.setTimeout(() => {
+    hoveredCitation.value = null;
+    if (!selectedCitation.value) {
+      activeCitationCard.value = null;
+    }
+  }, 120);
+};
+
+const handleClearConversation = () => {
+  clearSelectedCitation();
+  hoveredCitation.value = null;
+  clearConversation();
+};
+
+const handleConfirmContextReset = () => {
+  clearSelectedCitation();
+  hoveredCitation.value = null;
+  confirmResetConversation();
+};
+
+const handleRefLinkClick = (path: string) => {
+  saveConversation();
+  closeCitationCard();
+  emit("navigate", path);
+};
+
 const openReferenceLink = (refItem: ReferenceItem) => {
+  saveConversation();
+  closeCitationCard();
   if (refItem.isInternal) {
-    router.push(refItem.path);
+    emit("navigate", refItem.path);
+    void router.push(refItem.path);
   } else {
     window.open(refItem.path, "_blank", "noopener,noreferrer");
   }
 };
 
-/**
- * 兜底非流式请求
- */
-const requestFallbackAsk = async (userQuestion: string) => {
-  const response = await fetch(AI_FALLBACK_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question: userQuestion }),
+const openFullPage = () => {
+  saveConversation();
+  closeCitationCard();
+  closeDrawer();
+  void router.push("/ai.html");
+};
+
+const handleSubmit = () => {
+  if (isBusy.value) return;
+  if (isContextFull.value) {
+    showContextFullDialog.value = true;
+    return;
+  }
+  void submitQuestion({
+    routesMap: routes.value,
+    pageContext: props.mode === "drawer" ? props.currentPage : null,
+    onBeforeSubmit: () => {
+      selectedCitation.value = null;
+      closeCitationCard();
+    },
+    onScrollToBottom: scrollToBottom,
   });
-
-  if (!response.ok) {
-    throw new Error(`API 错误：${response.status} ${response.statusText}`);
-  }
-
-  const data = await response.json();
-  const rawAnswer = data.answer || "出现问题：服务接口返回的数据格式不正确。";
-  return parseAnswerAndReferences(rawAnswer, data.sources ?? data.references);
 };
 
-/**
- * 优先调用 /ask/stream SSE 流式接口，失败且未产出正文时自动回退 /ask
- */
-const submitQuestion = async () => {
-  const userQuestion = question.value.trim().slice(0, MAX_QUESTION_LENGTH);
-  if (!userQuestion || isBusy.value) return;
+const selectPrompt = (promptText: string) => {
+  if (isBusy.value) return;
+  if (isContextFull.value) {
+    showContextFullDialog.value = true;
+    return;
+  }
+  question.value = promptText;
+  handleSubmit();
+};
 
-  selectedCitation.value = null;
-  question.value = "";
-  thinkingStepIndex.value = 0;
-  isLoading.value = true;
-  isStreaming.value = false;
-  conversation.value.push({ role: "user", text: userQuestion });
-  await scrollToBottom();
+const cancelTurnstileCollapseTimer = () => {
+  if (turnstileCollapseTimer !== null) {
+    window.clearTimeout(turnstileCollapseTimer);
+    turnstileCollapseTimer = null;
+  }
+};
 
-  let assistantIndex = -1;
-  let receivedAnyContent = false;
+const removeTurnstileWidget = () => {
+  cancelTurnstileCollapseTimer();
+  if (
+    typeof window !== "undefined" &&
+    window.turnstile &&
+    turnstileWidgetId !== null
+  ) {
+    window.turnstile.remove(turnstileWidgetId);
+    turnstileWidgetId = null;
+  }
+};
 
-  const ensureStreamingMessage = (): ChatMessage => {
-    if (assistantIndex === -1) {
-      conversation.value.push({
-        role: "assistant",
-        text: "",
-        references: [],
-        isAI: true,
-        isStreaming: true,
-      });
-      assistantIndex = conversation.value.length - 1;
-      isLoading.value = false;
-      isStreaming.value = true;
+const resetTurnstile = () => {
+  cancelTurnstileCollapseTimer();
+  isTurnstileCollapsed.value = false;
+  turnstileToken.value = "";
+  if (
+    typeof window !== "undefined" &&
+    window.turnstile &&
+    turnstileWidgetId !== null
+  ) {
+    window.turnstile.reset(turnstileWidgetId);
+  }
+};
+
+const loadTurnstileScript = (): Promise<void> => {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (window.turnstile) return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${TURNSTILE_SCRIPT_URL}"]`
+    );
+    if (existing) {
+      if (window.turnstile) {
+        resolve();
+        return;
+      }
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener(
+        "error",
+        () => reject(new Error("Turnstile load failed")),
+        { once: true }
+      );
+      return;
     }
-    return conversation.value[assistantIndex];
-  };
 
+    const script = document.createElement("script");
+    script.src = TURNSTILE_SCRIPT_URL;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Turnstile load failed"));
+    document.head.appendChild(script);
+  });
+};
+
+const initTurnstileWidget = async () => {
   try {
-    const response = await fetch(AI_STREAM_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "text/event-stream",
-      },
-      body: JSON.stringify({ question: userQuestion }),
-    });
-
-    if (!response.ok || !response.body) {
-      throw new Error(`流式接口不可用：${response.status} ${response.statusText}`);
+    await loadTurnstileScript();
+    if (!needsTurnstile.value || !turnstileContainerRef.value || !window.turnstile) {
+      return;
     }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let buffer = "";
-    let finalizedByEvent = false;
-
-    const handleSsePayload = async (jsonStr: string) => {
-      const payload = JSON.parse(jsonStr);
-      if (payload.error) {
-        throw new Error(String(payload.error));
-      }
-
-      if (typeof payload.content === "string" && payload.content.length > 0) {
-        receivedAnyContent = true;
-        const msg = ensureStreamingMessage();
-        msg.text += payload.content;
-        await scrollToBottom();
-      }
-
-      if (payload.final && typeof payload.final === "object") {
-        receivedAnyContent = true;
-        finalizedByEvent = true;
-        const msg = ensureStreamingMessage();
-        const parsed = parseAnswerAndReferences(
-          String(payload.final.answer ?? msg.text),
-          payload.final.sources
-        );
-        msg.text = parsed.text;
-        msg.references = parsed.references;
-      } else if (Array.isArray(payload.sources) && assistantIndex !== -1 && !finalizedByEvent) {
-        conversation.value[assistantIndex].references = normalizeApiSources(payload.sources);
-      }
-    };
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (value) {
-        buffer += decoder.decode(value, { stream: true });
-        const events = buffer.split(/\r?\n\r?\n/);
-        buffer = events.pop() ?? "";
-        for (const evtBlock of events) {
-          for (const line of evtBlock.split(/\r?\n/)) {
-            if (!line.startsWith("data:")) continue;
-            const dataStr = line.slice(5).trim();
-            if (dataStr) await handleSsePayload(dataStr);
+    if (turnstileWidgetId !== null) return;
+    turnstileWidgetId = window.turnstile.render(turnstileContainerRef.value, {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: "auto",
+      size: "flexible",
+      callback: (token: string) => {
+        turnstileToken.value = token;
+        turnstileError.value = "";
+        cancelTurnstileCollapseTimer();
+        turnstileCollapseTimer = window.setTimeout(() => {
+          if (turnstileToken.value && !turnstileError.value) {
+            isTurnstileCollapsed.value = true;
           }
-        }
-      }
-      if (done) break;
-    }
-
-    const tail = buffer.trim();
-    if (tail) {
-      for (const line of tail.split(/\r?\n/)) {
-        if (!line.startsWith("data:")) continue;
-        const dataStr = line.slice(5).trim();
-        if (dataStr) await handleSsePayload(dataStr);
-      }
-    }
-
-    if (assistantIndex !== -1) {
-      const msg = conversation.value[assistantIndex];
-      msg.isStreaming = false;
-      if (!finalizedByEvent) {
-        const parsed = parseAnswerAndReferences(msg.text, msg.references);
-        msg.text = parsed.text;
-        msg.references = parsed.references;
-      }
-    } else {
-      throw new Error("流式响应未返回有效内容");
-    }
-  } catch (streamError) {
-    if (!receivedAnyContent) {
-      try {
-        const parsed = await requestFallbackAsk(userQuestion);
-        conversation.value.push({
-          role: "assistant",
-          text: parsed.text,
-          references: parsed.references,
-          isAI: true,
-          isStreaming: false,
-        });
-      } catch (fallbackError) {
-        const message =
-          fallbackError instanceof Error
-            ? fallbackError.message
-            : String(fallbackError);
-        conversation.value.push({
-          role: "assistant",
-          text: `抱歉，尝试连接 TGwikiAI 时出错。错误信息：${message}。请检查您的网络环境或稍后重试。`,
-          isAI: false,
-        });
-      }
-    } else if (assistantIndex !== -1) {
-      conversation.value[assistantIndex].isStreaming = false;
-      const errMsg = streamError instanceof Error ? streamError.message : String(streamError);
-      conversation.value[assistantIndex].text += `\n\n（流式连接中断：${errMsg}）`;
-    }
-  } finally {
-    isLoading.value = false;
-    isStreaming.value = false;
-    await scrollToBottom();
+        }, 800);
+      },
+      "expired-callback": () => {
+        cancelTurnstileCollapseTimer();
+        isTurnstileCollapsed.value = false;
+        turnstileToken.value = "";
+      },
+      "error-callback": () => {
+        cancelTurnstileCollapseTimer();
+        isTurnstileCollapsed.value = false;
+        turnstileToken.value = "";
+        turnstileError.value = "人机验证加载异常，请刷新页面重试";
+      },
+    });
+  } catch {
+    turnstileError.value = "无法加载人机验证组件，请检查网络";
   }
 };
+
+watch(
+  [needsTurnstile, turnstileContainerRef],
+  ([needed, el]) => {
+    if (needed && el) {
+      void initTurnstileWidget();
+    } else if (!needed) {
+      removeTurnstileWidget();
+    }
+  },
+  { flush: "post" }
+);
 
 const handleContentClick = async (event: MouseEvent, msgIndex: number) => {
   const target = event.target as HTMLElement | null;
@@ -541,6 +437,7 @@ const handleContentClick = async (event: MouseEvent, msgIndex: number) => {
           clearSelectedCitation();
           selectedCitation.value = { msgIndex, id: refItem.id };
           citationBtn.classList.add("is-active");
+          positionCitationCard(citationBtn, msgIndex, refItem);
         }
       } else {
         openReferenceLink(refItem);
@@ -555,8 +452,10 @@ const handleContentClick = async (event: MouseEvent, msgIndex: number) => {
   const internalPath = anchor.getAttribute("data-internal-path");
   if (internalPath) {
     event.preventDefault();
-    selectedCitation.value = null;
-    router.push(internalPath);
+    clearSelectedCitation();
+    saveConversation();
+    emit("navigate", internalPath);
+    void router.push(internalPath);
   }
 };
 
@@ -566,374 +465,50 @@ const handleContentMouseOver = (event: MouseEvent, msgIndex: number) => {
   const citationBtn = target?.closest(".citation-trigger") as HTMLElement | null;
   if (!citationBtn) return;
   const id = Number(citationBtn.getAttribute("data-citation-id"));
-  if (Number.isFinite(id)) {
-    hoveredCitation.value = { msgIndex, id };
-  }
+  if (!Number.isFinite(id)) return;
+  const msg = conversation.value[msgIndex];
+  const refItem = msg?.references?.find((r) => r.id === id);
+  if (!refItem) return;
+  cancelCardCloseTimer();
+  hoveredCitation.value = { msgIndex, id };
+  positionCitationCard(citationBtn, msgIndex, refItem);
 };
 
 const handleContentMouseOut = (event: MouseEvent) => {
+  if (isTouchDevice()) return;
   const target = event.target as HTMLElement | null;
   if (target?.closest(".citation-trigger")) {
-    hoveredCitation.value = null;
+    scheduleCardClose();
   }
 };
 
 const handleDocumentClick = (event: MouseEvent) => {
-  if (!selectedCitation.value) return;
+  if (!selectedCitation.value && !activeCitationCard.value) return;
   const target = event.target as HTMLElement | null;
-  if (target?.closest(".citation-trigger")) {
+  if (
+    target?.closest(".citation-trigger") ||
+    target?.closest(".citation-popover")
+  ) {
     return;
   }
   clearSelectedCitation();
 };
 
 const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key === "Escape" && selectedCitation.value) {
+  if (event.key !== "Escape") return;
+  if (showContextFullDialog.value) {
+    dismissContextFullDialog();
+    return;
+  }
+  if (selectedCitation.value || activeCitationCard.value) {
     clearSelectedCitation();
   }
 };
 
-onMounted(() => {
-  document.addEventListener("click", handleDocumentClick);
-  document.addEventListener("keydown", handleKeydown);
-  thinkingTimer = window.setInterval(() => {
-    if (isLoading.value) {
-      thinkingStepIndex.value = (thinkingStepIndex.value + 1) % THINKING_STEPS.length;
-    }
-  }, 2400);
-});
-
-onUnmounted(() => {
-  document.removeEventListener("click", handleDocumentClick);
-  document.removeEventListener("keydown", handleKeydown);
-  if (thinkingTimer !== null) {
-    window.clearInterval(thinkingTimer);
-    thinkingTimer = null;
+const handleViewportChange = () => {
+  if (activeCitationCard.value || selectedCitation.value) {
+    clearSelectedCitation();
   }
-});
-
-const escapeHtml = (str: string): string =>
-  str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
-const buildCitationButtonHtml = (
-  msgIndex: number,
-  refItem: ReferenceItem
-): string => {
-  const label = refItem.section
-    ? `${refItem.title} · ${refItem.section}`
-    : refItem.title;
-  return `<sup class="citation-sup"><button type="button" class="citation-trigger" data-msg-index="${msgIndex}" data-citation-id="${refItem.id}" aria-label="查看引用 ${refItem.id}：${escapeHtml(label)}" title="${escapeHtml(label)}">${refItem.id}</button></sup>`;
-};
-
-const parseInline = (
-  str: string,
-  msgIndex: number,
-  refById: Map<number, ReferenceItem>
-): string => {
-  const tokens: string[] = [];
-  const stash = (html: string): string => {
-    const index = tokens.length;
-    tokens.push(html);
-    return `\u0000T${index}\u0000`;
-  };
-
-  // 1. 提取行内代码与标准 Markdown 链接，避免内容被后续正则破坏
-  let res = str.replace(/`([^`]+)`/g, (_m, code: string) =>
-    stash(`<code class="inline-code">${escapeHtml(code)}</code>`)
-  );
-
-  res = res.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label: string, rawHref: string) => {
-    const trimmedHref = rawHref.trim();
-    if (/^(?:javascript|data|vbscript):/i.test(trimmedHref)) {
-      return escapeHtml(label);
-    }
-
-    const isRelativeOrWikiDoc =
-      trimmedHref.startsWith("/") ||
-      trimmedHref.endsWith(".md") ||
-      trimmedHref.includes("wiki_docs/") ||
-      trimmedHref.startsWith("https://wiki.tgnav.org");
-
-    if (isRelativeOrWikiDoc) {
-      const normalized = normalizeDocSource(`[${label}](${trimmedHref})`, 0);
-      if (normalized && normalized.isInternal) {
-        return stash(
-          `<a href="${escapeHtml(normalized.path)}" data-internal-path="${escapeHtml(
-            normalized.path
-          )}" class="markdown-link">${escapeHtml(label)}</a>`
-        );
-      }
-    }
-
-    return stash(
-      `<a href="${escapeHtml(
-        trimmedHref
-      )}" target="_blank" rel="noopener noreferrer" class="markdown-link">${escapeHtml(
-        label
-      )}</a>`
-    );
-  });
-
-  // 2. 仅将存在于 refById 中的合法数字角标替换为可点击上标按钮
-  if (refById.size > 0) {
-    res = res.replace(/\[(\d+(?:\s*[,，、]\s*\d+)*)\]/g, (full, inner: string) => {
-      const ids = inner
-        .split(/[,，、]/)
-        .map((n) => Number(n.trim()))
-        .filter((n) => Number.isInteger(n));
-      if (ids.length === 0 || !ids.every((id) => refById.has(id))) {
-        return full;
-      }
-      return ids.map((id) => stash(buildCitationButtonHtml(msgIndex, refById.get(id)!))).join("");
-    });
-  }
-
-  res = escapeHtml(res);
-
-  // 3. 粗体、斜体与删除线
-  res = res.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  res = res.replace(/__([^_]+)__/g, "<strong>$1</strong>");
-  res = res.replace(/~~([^~]+)~~/g, "<del>$1</del>");
-  res = res.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-  res = res.replace(/(^|\s)_([^_]+)_(?=\s|$|[.,!?;:，。！？；：])/g, "$1<em>$2</em>");
-
-  // 4. 还原占位符
-  res = res.replace(/\u0000T(\d+)\u0000/g, (_m, idx: string) => tokens[Number(idx)] ?? "");
-  return res;
-};
-
-const splitTableRow = (rowLine: string): string[] => {
-  const trimmed = rowLine.trim().replace(/^\|/, "").replace(/\|$/, "");
-  return trimmed.split("|").map((cell) => cell.trim());
-};
-
-const isTableSeparatorRow = (rowLine: string): boolean => {
-  const trimmed = rowLine.trim();
-  if (!trimmed.includes("|") && !/^:?-{3,}:?$/.test(trimmed)) return false;
-  const cells = splitTableRow(trimmed);
-  return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
-};
-
-const parseTableAlignments = (separatorLine: string): Array<"left" | "center" | "right" | ""> =>
-  splitTableRow(separatorLine).map((cell) => {
-    const startsColon = cell.startsWith(":");
-    const endsColon = cell.endsWith(":");
-    if (startsColon && endsColon) return "center";
-    if (endsColon) return "right";
-    if (startsColon) return "left";
-    return "";
-  });
-
-const parseMarkdownBlocks = (
-  blockText: string,
-  msgIndex: number,
-  refById: Map<number, ReferenceItem>
-): string => {
-  const lines = blockText.split(/\r?\n/);
-  const result: string[] = [];
-  let inList = false;
-  let listType = "";
-  let inBlockquote = false;
-
-  const closeList = () => {
-    if (inList) {
-      result.push(`</${listType}>`);
-      inList = false;
-      listType = "";
-    }
-  };
-
-  const closeBlockquote = () => {
-    if (inBlockquote) {
-      result.push("</blockquote>");
-      inBlockquote = false;
-    }
-  };
-
-  for (let idx = 0; idx < lines.length; idx++) {
-    const line = lines[idx];
-    const trimmed = line.trim();
-
-    if (
-      trimmed.includes("|") &&
-      idx + 1 < lines.length &&
-      isTableSeparatorRow(lines[idx + 1])
-    ) {
-      closeList();
-      closeBlockquote();
-      const headers = splitTableRow(line);
-      const alignments = parseTableAlignments(lines[idx + 1]);
-      const colCount = headers.length;
-      const thHtml = headers
-        .map((cell, cIdx) => {
-          const align = alignments[cIdx];
-          const alignAttr = align ? ` style="text-align:${align}"` : "";
-          return `<th${alignAttr}>${parseInline(cell, msgIndex, refById)}</th>`;
-        })
-        .join("");
-
-      const bodyRows: string[] = [];
-      let rowIdx = idx + 2;
-      while (rowIdx < lines.length && lines[rowIdx].trim().includes("|")) {
-        const rowCells = splitTableRow(lines[rowIdx]);
-        const tds: string[] = [];
-        for (let c = 0; c < colCount; c++) {
-          const align = alignments[c];
-          const alignAttr = align ? ` style="text-align:${align}"` : "";
-          tds.push(
-            `<td${alignAttr}>${parseInline(rowCells[c] ?? "", msgIndex, refById)}</td>`
-          );
-        }
-        bodyRows.push(`<tr>${tds.join("")}</tr>`);
-        rowIdx++;
-      }
-
-      result.push(
-        `<div class="markdown-table-wrap"><table class="markdown-table"><thead><tr>${thHtml}</tr></thead>${
-          bodyRows.length > 0 ? `<tbody>${bodyRows.join("")}</tbody>` : ""
-        }</table></div>`
-      );
-      idx = rowIdx - 1;
-      continue;
-    }
-
-    if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
-      closeList();
-      closeBlockquote();
-      result.push('<hr class="markdown-hr" />');
-      continue;
-    }
-
-    const quoteMatch = line.match(/^\s*>\s?(.*)$/);
-    if (quoteMatch) {
-      closeList();
-      if (!inBlockquote) {
-        result.push('<blockquote class="markdown-blockquote">');
-        inBlockquote = true;
-      }
-      if (quoteMatch[1].trim()) {
-        result.push(`<p>${parseInline(quoteMatch[1], msgIndex, refById)}</p>`);
-      }
-      continue;
-    }
-    closeBlockquote();
-
-    const ulMatch = line.match(/^\s*[-*+]\s+(.+)$/);
-    if (ulMatch) {
-      if (!inList || listType !== "ul") {
-        closeList();
-        result.push('<ul class="markdown-ul">');
-        inList = true;
-        listType = "ul";
-      }
-      result.push(
-        `<li class="markdown-li">${parseInline(ulMatch[1], msgIndex, refById)}</li>`
-      );
-      continue;
-    }
-
-    const olMatch = line.match(/^\s*(\d+)\.\s+(.+)$/);
-    if (olMatch) {
-      if (!inList || listType !== "ol") {
-        closeList();
-        result.push('<ol class="markdown-ol">');
-        inList = true;
-        listType = "ol";
-      }
-      result.push(
-        `<li class="markdown-li">${parseInline(olMatch[2], msgIndex, refById)}</li>`
-      );
-      continue;
-    }
-
-    closeList();
-
-    if (trimmed === "") {
-      continue;
-    }
-
-    const headerMatch = line.match(/^(#{1,6})\s+(.+)$/);
-    if (headerMatch) {
-      const level = headerMatch[1].length;
-      result.push(
-        `<h${level} class="markdown-h${level}">${parseInline(
-          headerMatch[2],
-          msgIndex,
-          refById
-        )}</h${level}>`
-      );
-      continue;
-    }
-
-    result.push(
-      `<p class="markdown-para">${parseInline(line, msgIndex, refById)}</p>`
-    );
-  }
-
-  closeList();
-  closeBlockquote();
-
-  return result.join("\n");
-};
-
-const STREAMING_CURSOR_HTML =
-  '<span class="streaming-cursor" aria-hidden="true"></span>';
-
-const appendStreamingCursor = (html: string): string => {
-  if (!html) return STREAMING_CURSOR_HTML;
-  const lastBlockClose = html.match(
-    /(<\/(?:p|li|h[1-6]|td|th|blockquote)>)([\s\S]*)$/
-  );
-  if (lastBlockClose && typeof lastBlockClose.index === "number") {
-    const insertPos = lastBlockClose.index;
-    return `${html.slice(0, insertPos)}${STREAMING_CURSOR_HTML}${html.slice(insertPos)}`;
-  }
-  return `${html}${STREAMING_CURSOR_HTML}`;
-};
-
-const formatMessage = (
-  text: string,
-  msgIndex: number,
-  references?: ReferenceItem[],
-  streaming = false
-): string => {
-  if (!text) return streaming ? STREAMING_CURSOR_HTML : "";
-  const refById = new Map<number, ReferenceItem>();
-  if (references) {
-    for (const refItem of references) {
-      refById.set(refItem.id, refItem);
-    }
-  }
-
-  const trimmedText = text.trim();
-  const parts = trimmedText.split("```");
-  let htmlResult = "";
-
-  for (let i = 0; i < parts.length; i++) {
-    if (i % 2 === 1) {
-      const part = parts[i];
-      const firstNewline = part.indexOf("\n");
-      let lang = "";
-      let code = part;
-      if (firstNewline !== -1) {
-        lang = part.substring(0, firstNewline).trim();
-        code = part.substring(firstNewline + 1);
-      }
-      const safeLang = lang.replace(/[^a-zA-Z0-9_-]/g, "");
-      const displayLang = safeLang || "code";
-      htmlResult += `<div class="code-block-wrapper"><div class="code-block-header"><span class="code-block-lang">${displayLang}</span><button type="button" class="code-copy-btn" aria-label="复制代码"><svg class="code-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span class="code-copy-label">复制</span></button></div><pre class="code-block${
-        safeLang ? " lang-" + safeLang : ""
-      }"><code>${escapeHtml(code.trim())}</code></pre></div>`;
-    } else {
-      htmlResult += parseMarkdownBlocks(parts[i], msgIndex, refById);
-    }
-  }
-
-  return streaming ? appendStreamingCursor(htmlResult) : htmlResult;
 };
 
 const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
@@ -953,10 +528,44 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   }
   return false;
 };
+
+onMounted(() => {
+  hydrateAiState();
+  void fetchAiConfig();
+  setTurnstileResetHandler(resetTurnstile);
+  startThinkingTimer();
+
+  if (conversation.value.length > 1) {
+    void scrollToBottom();
+  }
+  document.addEventListener("click", handleDocumentClick);
+  document.addEventListener("keydown", handleKeydown);
+  window.addEventListener("resize", handleViewportChange);
+  conversationAreaRef.value?.addEventListener("scroll", handleViewportChange, {
+    passive: true,
+  });
+
+  if (needsTurnstile.value && turnstileContainerRef.value) {
+    void initTurnstileWidget();
+  }
+});
+
+onUnmounted(() => {
+  cancelCardCloseTimer();
+  removeTurnstileWidget();
+  clearTurnstileResetHandler(resetTurnstile);
+  document.removeEventListener("click", handleDocumentClick);
+  document.removeEventListener("keydown", handleKeydown);
+  window.removeEventListener("resize", handleViewportChange);
+  conversationAreaRef.value?.removeEventListener("scroll", handleViewportChange);
+});
 </script>
 
 <template>
-  <div class="ai-assistant-container">
+  <div
+    class="ai-assistant-container"
+    :class="{ 'is-drawer': mode === 'drawer' }"
+  >
     <div class="assistant-header">
       <div class="header-icon" aria-hidden="true">
         <svg
@@ -977,15 +586,127 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
         </svg>
       </div>
       <div class="header-info">
-        <h1 class="assistant-title">TGwikiAI（测试版）</h1>
-        <p class="assistant-subtitle">基于 TGwiki 文档内容训练的智能助手</p>
+        <div class="assistant-title-row">
+          <h1 v-if="mode === 'page'" class="assistant-title">
+            TGwikiAI（测试版）
+          </h1>
+          <h2 v-else class="assistant-title">TGwikiAI</h2>
+          <span v-if="userTurnCount > 0" class="header-turn-count">
+            {{ userTurnCount }}/{{ maxTurns }} 轮
+          </span>
+        </div>
+        <p v-if="mode === 'page'" class="assistant-subtitle">
+          基于 TGwiki 文档内容训练的智能助手
+        </p>
+      </div>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="header-clear-btn"
+          :class="{ 'is-highlight': isContextFull }"
+          :disabled="conversation.length <= 1 && !isBusy && !question.trim()"
+          aria-label="新建对话"
+          title="新建对话（清空当前上下文）"
+          @click="handleClearConversation"
+        >
+          <svg
+            class="header-clear-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+          </svg>
+          <span>新建对话</span>
+        </button>
+        <button
+          v-if="mode === 'drawer'"
+          type="button"
+          class="header-icon-btn"
+          aria-label="在全屏页面打开"
+          title="在全屏页面打开"
+          @click="openFullPage"
+        >
+          <svg
+            class="header-action-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        </button>
+        <button
+          v-if="mode === 'drawer'"
+          type="button"
+          class="header-icon-btn"
+          aria-label="关闭侧边助手"
+          title="关闭"
+          @click="emit('close')"
+        >
+          <svg
+            class="header-action-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
       </div>
     </div>
 
     <div
-      ref="conversationAreaRef"
-      class="conversation-area"
+      v-if="mode === 'drawer' && currentPage"
+      class="page-context-bar"
     >
+      <div class="page-context-info">
+        <svg
+          class="page-context-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+          <path d="M10 9H8" />
+          <path d="M16 13H8" />
+          <path d="M16 17H8" />
+        </svg>
+        <span class="page-context-title">当前文档：{{ currentPage.title }}</span>
+      </div>
+      <button
+        type="button"
+        class="page-context-toggle"
+        :class="{ 'is-active': attachCurrentPage }"
+        :aria-pressed="attachCurrentPage"
+        @click="attachCurrentPage = !attachCurrentPage"
+      >
+        {{ attachCurrentPage ? "已关联本页" : "未关联本页" }}
+      </button>
+    </div>
+
+    <div ref="conversationAreaRef" class="conversation-area">
       <div
         v-for="(msg, index) in conversation"
         :key="index"
@@ -1038,7 +759,15 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
           >
             <div
               class="markdown-content"
-              v-html="formatMessage(msg.text, index, msg.references, Boolean(msg.isStreaming))"
+              v-html="
+                formatMessage(
+                  msg.text,
+                  index,
+                  routes,
+                  msg.references,
+                  Boolean(msg.isStreaming)
+                )
+              "
               @click="handleContentClick($event, index)"
               @mouseover="handleContentMouseOver($event, index)"
               @mouseout="handleContentMouseOut"
@@ -1059,7 +788,9 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
                   stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                  <path
+                    d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"
+                  />
                 </svg>
                 <span>参考文档</span>
               </div>
@@ -1070,14 +801,21 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
                     :to="refItem.path"
                     :class="[
                       'reference-link',
-                      { 'is-highlighted': isReferenceHighlighted(index, refItem.id) },
+                      {
+                        'is-highlighted': isReferenceHighlighted(
+                          index,
+                          refItem.id
+                        ),
+                      },
                     ]"
-                    :title="refItem.path"
+                    @click="handleRefLinkClick(refItem.path)"
                   >
                     <span class="reference-index">{{ refItem.id }}</span>
                     <span class="reference-link-text">
                       {{ refItem.title }}
-                      <template v-if="refItem.section"> · {{ refItem.section }}</template>
+                      <template v-if="refItem.section">
+                        · {{ refItem.section }}
+                      </template>
                     </span>
                     <svg
                       class="reference-arrow"
@@ -1100,14 +838,21 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
                     rel="noopener noreferrer"
                     :class="[
                       'reference-link',
-                      { 'is-highlighted': isReferenceHighlighted(index, refItem.id) },
+                      {
+                        'is-highlighted': isReferenceHighlighted(
+                          index,
+                          refItem.id
+                        ),
+                      },
                     ]"
-                    :title="refItem.path"
+                    @click="saveConversation"
                   >
                     <span class="reference-index">{{ refItem.id }}</span>
                     <span class="reference-link-text">
                       {{ refItem.title }}
-                      <template v-if="refItem.section"> · {{ refItem.section }}</template>
+                      <template v-if="refItem.section">
+                        · {{ refItem.section }}
+                      </template>
                     </span>
                     <svg
                       class="reference-arrow"
@@ -1128,7 +873,10 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
             </div>
           </div>
 
-          <em v-if="msg.role === 'assistant' && msg.isAI && !msg.isStreaming" class="ai-disclaimer">
+          <em
+            v-if="msg.role === 'assistant' && msg.isAI && !msg.isStreaming"
+            class="ai-disclaimer"
+          >
             <svg
               class="info-icon"
               viewBox="0 0 24 24"
@@ -1148,7 +896,10 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
         </div>
       </div>
 
-      <div v-if="isLoading" class="message-wrapper assistant-wrapper loading-wrapper">
+      <div
+        v-if="isLoading"
+        class="message-wrapper assistant-wrapper loading-wrapper"
+      >
         <div class="avatar assistant-avatar" aria-hidden="true">
           <svg
             class="avatar-icon"
@@ -1229,24 +980,46 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
         <input
           v-model="question"
           type="text"
-          :maxlength="MAX_QUESTION_LENGTH"
+          :maxlength="maxQuestionLength"
           :disabled="isBusy"
-          placeholder="向 TGwikiAI 提问..."
-          @keyup.enter="submitQuestion"
+          :placeholder="
+            isContextFull
+              ? '上下文已满，发送以新建对话...'
+              : '向 TGwikiAI 提问...'
+          "
+          @keyup.enter="handleSubmit"
         />
         <span
           v-if="question.length > 0"
           class="input-char-count"
-          :class="{ 'is-limit': question.length >= MAX_QUESTION_LENGTH }"
+          :class="{ 'is-limit': question.length >= maxQuestionLength }"
         >
-          {{ question.length }}/{{ MAX_QUESTION_LENGTH }}
+          {{ question.length }}/{{ maxQuestionLength }}
         </span>
         <button
+          v-if="isBusy"
+          type="button"
+          class="send-button is-stop"
+          aria-label="停止生成"
+          title="停止生成"
+          @click="stopGeneration"
+        >
+          <svg
+            class="stop-icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+        </button>
+        <button
+          v-else
           type="button"
           class="send-button"
-          :disabled="isBusy || !question.trim()"
+          :disabled="!isContextFull && !question.trim()"
           aria-label="发送"
-          @click="submitQuestion"
+          @click="handleSubmit"
         >
           <svg
             class="send-icon"
@@ -1263,10 +1036,109 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
           </svg>
         </button>
       </div>
+
+      <div
+        v-if="needsTurnstile"
+        class="turnstile-row"
+        :class="{ 'is-collapsed': isTurnstileCollapsed && !turnstileError }"
+      >
+        <div ref="turnstileContainerRef" class="turnstile-widget" />
+        <span v-if="turnstileError" class="turnstile-error">{{
+          turnstileError
+        }}</span>
+      </div>
+
       <div class="input-footer">
         TGwikiAI 可能会犯错。回答仅供参考，请以文档为准。
       </div>
     </div>
+
+    <div
+      v-if="showContextFullDialog"
+      class="context-full-overlay"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="tgwiki-ai-context-full-title"
+      @click.self="dismissContextFullDialog"
+    >
+      <div class="context-full-modal">
+        <div class="context-full-header">
+          <svg
+            class="context-full-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4" />
+            <path d="M12 16h.01" />
+          </svg>
+          <h3 id="tgwiki-ai-context-full-title" class="context-full-title">
+            上下文已满，请新建对话
+          </h3>
+        </div>
+        <p class="context-full-desc">
+          当前对话已达到 {{ maxTurns }} 轮上限，点击“确定”将立即清空当前记录并开启新对话。
+        </p>
+        <div class="context-full-actions">
+          <button
+            type="button"
+            class="context-full-btn context-full-cancel"
+            @click="dismissContextFullDialog"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            class="context-full-btn context-full-confirm"
+            @click="handleConfirmContextReset"
+          >
+            确定
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button
+      v-if="activeCitationCard"
+      type="button"
+      class="citation-popover"
+      :class="`is-${activeCitationCard.placement}`"
+      :style="{
+        top: `${activeCitationCard.top}px`,
+        left: `${activeCitationCard.left}px`,
+      }"
+      @mouseenter="cancelCardCloseTimer"
+      @mouseleave="scheduleCardClose"
+      @click="openReferenceLink(activeCitationCard.refItem)"
+    >
+      <span class="citation-popover-index">{{
+        activeCitationCard.refItem.id
+      }}</span>
+      <span class="citation-popover-text">
+        {{ activeCitationCard.refItem.title
+        }}<template v-if="activeCitationCard.refItem.section">
+          · {{ activeCitationCard.refItem.section }}</template
+        >
+      </span>
+      <svg
+        class="citation-popover-arrow"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M7 17 17 7" />
+        <path d="M7 7h10v10" />
+      </svg>
+    </button>
   </div>
 </template>
 
@@ -1277,6 +1149,7 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
 }
 
 .ai-assistant-container {
+  position: relative;
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -1294,6 +1167,14 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
+.ai-assistant-container.is-drawer {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.875rem 1rem;
+  gap: 0.625rem;
+}
+
 /* 头部样式 */
 .ai-assistant-container .assistant-header {
   display: flex;
@@ -1302,6 +1183,11 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   padding-bottom: 0.875rem;
   border-bottom: 1px solid var(--vp-c-divider);
   flex-shrink: 0;
+}
+
+.ai-assistant-container.is-drawer .assistant-header {
+  gap: 0.65rem;
+  padding-bottom: 0.65rem;
 }
 
 .ai-assistant-container .header-icon {
@@ -1317,15 +1203,34 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   color: var(--vp-c-accent);
 }
 
+.ai-assistant-container.is-drawer .header-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
 .ai-assistant-container .header-svg-icon {
   width: 24px;
   height: 24px;
+}
+
+.ai-assistant-container.is-drawer .header-svg-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .ai-assistant-container .header-info {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-assistant-container .assistant-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
   min-width: 0;
 }
 
@@ -1336,12 +1241,153 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   line-height: 1.3;
   color: var(--vp-c-text);
   text-align: left;
+  border-bottom: none;
+}
+
+.ai-assistant-container.is-drawer .assistant-title {
+  font-size: 1.05rem;
+}
+
+.ai-assistant-container .header-turn-count {
+  font-size: 0.75rem;
+  color: var(--vp-c-text-subtle);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .ai-assistant-container .assistant-subtitle {
   margin: 0;
   font-size: 0.825rem;
   color: var(--vp-c-text-mute);
+}
+
+.ai-assistant-container .header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.ai-assistant-container .header-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg-alt);
+  color: var(--vp-c-text-mute);
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s ease, border-color 0.18s ease,
+    background-color 0.18s ease, opacity 0.18s ease;
+}
+
+.ai-assistant-container .header-clear-btn:hover:not(:disabled),
+.ai-assistant-container .header-clear-btn.is-highlight {
+  color: var(--vp-c-accent);
+  border-color: var(--vp-c-accent);
+  background-color: var(--vp-c-accent-soft);
+}
+
+.ai-assistant-container .header-clear-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ai-assistant-container .header-clear-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.ai-assistant-container .header-icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg-alt);
+  color: var(--vp-c-text-mute);
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.ai-assistant-container .header-icon-btn:hover {
+  color: var(--vp-c-accent);
+  border-color: var(--vp-c-accent);
+  background-color: var(--vp-c-accent-soft);
+}
+
+.ai-assistant-container .header-action-icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* 抽屉当前文档上下文栏 */
+.ai-assistant-container .page-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg-alt);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.ai-assistant-container .page-context-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-assistant-container .page-context-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--vp-c-accent);
+  flex-shrink: 0;
+}
+
+.ai-assistant-container .page-context-title {
+  font-size: 0.78rem;
+  color: var(--vp-c-text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-assistant-container .page-context-toggle {
+  flex-shrink: 0;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg);
+  color: var(--vp-c-text-mute);
+  font-family: inherit;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.ai-assistant-container .page-context-toggle.is-active {
+  border-color: var(--vp-c-accent);
+  background-color: var(--vp-c-accent-soft);
+  color: var(--vp-c-accent);
+  font-weight: 500;
 }
 
 /* 聊天滚动区域 */
@@ -1384,6 +1430,10 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   min-width: 0;
 }
 
+.ai-assistant-container.is-drawer .message-wrapper {
+  gap: 0.55rem;
+}
+
 .ai-assistant-container .user-wrapper {
   flex-direction: row-reverse;
 }
@@ -1402,9 +1452,19 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   color: var(--vp-c-text-mute);
 }
 
+.ai-assistant-container.is-drawer .avatar {
+  width: 28px;
+  height: 28px;
+}
+
 .ai-assistant-container .avatar-icon {
   width: 18px;
   height: 18px;
+}
+
+.ai-assistant-container.is-drawer .avatar-icon {
+  width: 15px;
+  height: 15px;
 }
 
 .ai-assistant-container .user-avatar {
@@ -1425,6 +1485,10 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   min-width: 0;
 }
 
+.ai-assistant-container.is-drawer .message-bubble-container {
+  max-width: calc(100% - 2.35rem);
+}
+
 .ai-assistant-container .user-wrapper .message-bubble-container {
   align-items: flex-end;
 }
@@ -1437,6 +1501,12 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   font-size: 0.94rem;
   line-height: 1.65;
   overflow-wrap: break-word;
+}
+
+.ai-assistant-container.is-drawer .message-bubble {
+  padding: 0.6rem 0.85rem;
+  font-size: 0.89rem;
+  line-height: 1.6;
 }
 
 .ai-assistant-container .user-bubble {
@@ -1495,7 +1565,8 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .ai-assistant-container .markdown-content :deep(.citation-trigger:hover),
@@ -1505,6 +1576,66 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   border-color: var(--vp-c-accent-bg);
   color: var(--vp-c-accent-text);
   outline: none;
+}
+
+/* 引脚旁极简 title 卡片 */
+.ai-assistant-container .citation-popover {
+  position: fixed;
+  z-index: 1200;
+  max-width: min(280px, calc(100vw - 24px));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg);
+  box-shadow: 0 4px 14px var(--vp-c-shadow);
+  color: var(--vp-c-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.ai-assistant-container .citation-popover.is-top {
+  -webkit-transform: translateY(-100%);
+  transform: translateY(-100%);
+}
+
+.ai-assistant-container .citation-popover:hover {
+  border-color: var(--vp-c-accent);
+  color: var(--vp-c-accent);
+}
+
+.ai-assistant-container .citation-popover-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background-color: var(--vp-c-accent-soft);
+  color: var(--vp-c-accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.ai-assistant-container .citation-popover-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-assistant-container .citation-popover-arrow {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0.75;
 }
 
 /* 引用文档区块 */
@@ -1551,7 +1682,8 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   font-size: 0.8rem;
   line-height: 1.4;
   text-decoration: none;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .ai-assistant-container .reference-link:hover,
@@ -1614,7 +1746,7 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   flex-shrink: 0;
 }
 
-/* 思考加载状态（Google AI Mode 风格） */
+/* 思考加载状态 */
 .ai-assistant-container .loading-bubble-container {
   flex: 1;
   width: 100%;
@@ -1649,8 +1781,8 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   inset: 0;
   border-radius: 50%;
   border: 2px solid transparent;
-  border-top-color: #4285f4;
-  border-right-color: #7c6aef;
+  border-top-color: var(--vp-c-accent);
+  border-right-color: var(--vp-c-accent-hover, var(--vp-c-accent));
   animation: ai-orbit-spin 1.15s linear infinite;
 }
 
@@ -1674,10 +1806,9 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   border-radius: 6px;
   background: linear-gradient(
     90deg,
-    rgb(66 133 244 / 10%) 0%,
-    rgb(66 133 244 / 22%) 40%,
-    rgb(124 106 239 / 16%) 60%,
-    rgb(66 133 244 / 10%) 100%
+    var(--vp-c-accent-soft) 0%,
+    var(--vp-c-divider) 50%,
+    var(--vp-c-accent-soft) 100%
   );
   background-size: 200% 100%;
   animation: ai-shimmer 1.6s linear infinite;
@@ -1699,6 +1830,7 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
 
 @keyframes ai-orbit-spin {
   to {
+    -webkit-transform: rotate(360deg);
     transform: rotate(360deg);
   }
 }
@@ -1787,7 +1919,8 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .ai-assistant-container .prompt-chip:hover {
@@ -1849,6 +1982,7 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   color: var(--vp-c-text-subtle);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -1882,13 +2016,32 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   cursor: not-allowed;
 }
 
+.ai-assistant-container .send-button.is-stop {
+  background-color: var(--vp-c-bg);
+  color: var(--vp-c-text);
+  border: 1px solid var(--vp-c-divider);
+}
+
+.ai-assistant-container .send-button.is-stop:hover {
+  border-color: var(--vp-c-accent);
+  color: var(--vp-c-accent);
+  background-color: var(--vp-c-accent-soft);
+}
+
 .ai-assistant-container .send-icon {
   width: 15px;
   height: 15px;
+  -webkit-transform: translate(1px, -1px);
   transform: translate(1px, -1px);
 }
 
+.ai-assistant-container .stop-icon {
+  width: 13px;
+  height: 13px;
+}
+
 .ai-assistant-container .send-button:disabled .send-icon {
+  -webkit-transform: none;
   transform: none;
 }
 
@@ -1896,6 +2049,139 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   font-size: 0.75rem;
   color: var(--vp-c-text-subtle);
   text-align: center;
+}
+
+.ai-assistant-container .turnstile-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  max-height: 220px;
+  opacity: 1;
+  transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease;
+}
+
+.ai-assistant-container .turnstile-row.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: -0.45rem;
+  pointer-events: none;
+}
+
+.ai-assistant-container .turnstile-widget {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+  flex-shrink: 0;
+  min-height: 0;
+}
+
+.ai-assistant-container .turnstile-widget :deep(div) {
+  width: 100%;
+  max-width: 100%;
+}
+
+.ai-assistant-container .turnstile-error {
+  font-size: 0.75rem;
+  color: #e5484d;
+  text-align: center;
+}
+
+/* 上下文已满提示弹窗 */
+.ai-assistant-container .context-full-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgb(0 0 0 / 35%);
+  border-radius: inherit;
+}
+
+.ai-assistant-container .context-full-modal {
+  width: 100%;
+  max-width: 340px;
+  padding: 1.1rem 1.15rem;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg);
+  box-shadow: 0 8px 28px var(--vp-c-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ai-assistant-container .context-full-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ai-assistant-container .context-full-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--vp-c-accent);
+  flex-shrink: 0;
+}
+
+.ai-assistant-container .context-full-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--vp-c-text);
+  border-bottom: none;
+}
+
+.ai-assistant-container .context-full-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-mute);
+}
+
+.ai-assistant-container .context-full-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.ai-assistant-container .context-full-btn {
+  padding: 0.42rem 0.9rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.ai-assistant-container .context-full-cancel {
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg-alt);
+  color: var(--vp-c-text-mute);
+}
+
+.ai-assistant-container .context-full-cancel:hover {
+  border-color: var(--vp-c-text-subtle);
+  color: var(--vp-c-text);
+}
+
+.ai-assistant-container .context-full-confirm {
+  border: 1px solid var(--vp-c-accent-bg);
+  background-color: var(--vp-c-accent-bg);
+  color: var(--vp-c-accent-text);
+}
+
+.ai-assistant-container .context-full-confirm:hover {
+  background-color: var(--vp-c-accent-hover);
+  border-color: var(--vp-c-accent-hover);
 }
 
 /* ==================== Markdown 内容渲染（对齐 VuePress 原生排版） ==================== */
@@ -2089,7 +2375,8 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   font-size: 0.72rem;
   line-height: 1.3;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .ai-assistant-container .markdown-content :deep(.code-copy-btn:hover) {
@@ -2184,21 +2471,23 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   }
 
   .ai-assistant-container .message-wrapper {
-    gap: 0.55rem;
+    gap: 0;
   }
 
   .ai-assistant-container .avatar {
-    width: 30px;
-    height: 30px;
-  }
-
-  .ai-assistant-container .avatar-icon {
-    width: 15px;
-    height: 15px;
+    display: none;
   }
 
   .ai-assistant-container .message-bubble-container {
-    max-width: calc(100% - 2.45rem);
+    max-width: 100%;
+  }
+
+  .ai-assistant-container.is-drawer .message-bubble-container {
+    max-width: 100%;
+  }
+
+  .ai-assistant-container .user-wrapper .message-bubble-container {
+    max-width: 88%;
   }
 
   .ai-assistant-container .message-bubble {
@@ -2222,6 +2511,22 @@ const isReferenceHighlighted = (msgIndex: number, refId: number): boolean => {
   .ai-assistant-container .prompt-chip {
     font-size: 0.76rem;
     padding: 0.28rem 0.6rem;
+  }
+
+  .ai-assistant-container .markdown-content :deep(.citation-sup) {
+    margin: 0 3px;
+  }
+
+  .ai-assistant-container .markdown-content :deep(.citation-trigger) {
+    position: relative;
+    min-width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .ai-assistant-container .markdown-content :deep(.citation-trigger::after) {
+    content: "";
+    position: absolute;
+    inset: -6px;
   }
 }
 </style>

@@ -43,6 +43,7 @@ html.ai-layout-active .theme-container {
 }
 
 html.ai-layout-active .vp-footer,
+html.ai-layout-active .vp-footer-wrapper,
 html.ai-layout-active .footer-wrapper {
   display: none;
 }
@@ -59,14 +60,20 @@ html.ai-layout-active .theme-container .ai-assistant-page {
   overflow: hidden;
 }
 
-/* 与 VuePress Theme Hope 的 wrapper 保持同宽与响应式边距 */
+/* 放宽桌面端 AI 对话容器宽度，避免大屏下内容区域过窄 */
+@media (min-width: 1440px) {
+  html.ai-layout-active .theme-container:not(.no-sidebar):not(.sidebar-collapsed) .ai-assistant-page {
+    padding-inline-end: 2rem;
+  }
+}
+
 html.ai-layout-active .ai-assistant-wrapper {
   width: 100%;
-  max-width: var(--content-width, 780px);
+  max-width: 1040px;
   flex: 1;
   min-height: 0;
   margin: 0 auto;
-  padding: 1.25rem 2.5rem;
+  padding: 1rem 1.5rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -81,7 +88,7 @@ html.ai-layout-active .ai-assistant-wrapper {
 @media (max-width: 719px) {
   html.ai-layout-active .ai-assistant-wrapper {
     max-width: none;
-    padding: 0;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) 0;
   }
 }
 </style>

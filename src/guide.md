@@ -95,6 +95,8 @@ Telegram平台上的常见骗术请参阅 [此处](./scam.html) 。提前了解�
 
 桌面版/网页版Telegram以及第三方客户端均不能用于注册，您需要使用移动设备上的Telegram官方客户端注册账号。
 
+下载 Telegram 请务必认准官方渠道（[telegram.org/apps](https://telegram.org/apps)），切勿下载群聊内流传的所谓“中文破解版/修改版”安装包，以免遭遇木马盗号。其中 **Android 官网直装版**（[telegram.org/android](https://telegram.org/android)）与 Google Play 版包名不同，可同时安装双开，且直装版不受商店内容政策限制并支持应用内直接推送更新。
+
 :::
 
 ::: details 附：Telegram官方应用程序下载地址

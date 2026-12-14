@@ -23,3 +23,9 @@ head:
 ![desktop-menu.jpg](https://cdn.jsdelivr.net/gh/tgwiki/images/desktop/menu.jpg)
 
 :::
+
+::: tip
+
+创建频道后的各项管理设置（如频道类型、消息签名、管理员权限、原生欢迎消息、频道私信与投稿等），请参阅 [管理频道](./managechannel.html) 。
+
+:::

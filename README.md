@@ -27,12 +27,41 @@ TGwiki是Telegram Wiki的缩写，旨在打造一个开放、协作的Telegram�
 - [x] 关键词搜索
 - [x] PWA支持
 
-### 文档维护
+### 贡献流程
 
-- 点击对应页面下方的“编辑此页“
-- Fork储存库，编辑文件
-- 提交Pull Request
-- 管理员审核后将推送更新
+欢迎通过 Pull Request 协助补充、修正或完善知识库内容。根据改动大小，可选择以下两种方式参与：
+
+#### 1. 在线快速勘误（适合错别字、链接修复或小幅补充）
+
+1. 在文档网站对应页面底部点击**「编辑此页」**，GitHub 将引导自动 Fork 本仓库并进入编辑界面。
+2. 修改完成后填写简要说明，直接提交 Pull Request 至本仓库 `main` 分支。
+
+#### 2. 本地开发预览（适合新增页面、结构调整或组件修改）
+
+**环境要求**：Node.js `>= 22`（推荐 24 LTS）、pnpm `9.6.0`
+
+1. Fork 本仓库并克隆到本地，基于 `main` 分支新建工作分支：
+   ```bash
+   git checkout -b docs/your-topic
+   ```
+2. 安装依赖并启动本地预览（若遇到缓存异常可使用 `pnpm docs:clean-dev`）：
+   ```bash
+   pnpm install
+   pnpm docs:dev
+   ```
+3. 编辑或新增文档，完成后执行生产构建以确认无语法或链接错误：
+   ```bash
+   pnpm docs:build
+   ```
+4. 推送分支并向 `main` 分支提交 Pull Request，在 PR 描述中说明改动背景、涉及页面及核对依据。
+
+#### 编写与提交流程规范
+
+- **文档位置与元信息**：文档源码位于 `src/*.md`，每篇文档需包含完整的 Frontmatter（`title`、`description` 及 `head` 中的 `keywords`）。
+- **新增或迁移页面**：新增独立文档页时，需同步在 `src/.vuepress/sidebar.ts` 添加侧边栏入口，并在 `src/README.md` 补充首页卡片；移动或重命名章节标题时，请同步检索并更新全仓内部锚点链接。
+- **图片与演示视频**：静态界面截图托管于 [@tgwiki/images](https://github.com/tgwiki/images)，请勿直接向本仓库提交大体积媒体二进制文件（如需新增演示素材，可在 PR 中说明由维护者协助上传）。
+- **图标与格式**：侧边栏与卡片图标请使用内置 FontAwesome 图标名，正文与界面中不使用 Emoji；提交前请确认不夹带本地临时文件及构建产物。
+- **审核与发布**：PR 经管理员审核并合入 `main` 分支后，将自动构建并部署至线上站点。
 
 ### [TGNAV - Telegram频道群组导航](https://www.tgnav.org/)
 

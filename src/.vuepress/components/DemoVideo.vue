@@ -648,30 +648,6 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="tgwiki-demo-video__btn"
-              title="后退 2 秒 (←)"
-              aria-label="后退 2 秒"
-              @click="seekBy(-2)"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              class="tgwiki-demo-video__btn"
-              title="前进 2 秒 (→)"
-              aria-label="前进 2 秒"
-              @click="seekBy(2)"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="m4 18 8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              class="tgwiki-demo-video__btn"
               title="重头播放 (R)"
               aria-label="重头播放"
               @click="restartVideo"
@@ -722,20 +698,6 @@ onBeforeUnmount(() => {
             >
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
-              </svg>
-            </button>
-
-            <button
-              v-if="resolvedVtt"
-              type="button"
-              class="tgwiki-demo-video__btn"
-              :class="{ 'is-active': subtitlesEnabled }"
-              title="切换中文字幕 (C)"
-              aria-label="切换中文字幕"
-              @click="toggleSubtitles"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1z" />
               </svg>
             </button>
 

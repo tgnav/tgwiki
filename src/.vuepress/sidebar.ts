@@ -70,6 +70,11 @@ export default sidebar({
           link: "/managegroup.html"
         },
         {
+          text: "管理频道",
+          icon: "sliders",
+          link: "/managechannel.html"
+        },
+        {
           text: "评论功能",
           icon: "comments",
           link: "/comment.html"
@@ -123,6 +128,16 @@ export default sidebar({
           text: "动态功能",
           icon: "camera-retro",
           link: "/stories.html"
+        },
+        {
+          text: "News 信息流",
+          icon: "newspaper",
+          link: "/news.html"
+        },
+        {
+          text: "语音与视频通话",
+          icon: "phone",
+          link: "/calls.html"
         },
         {
           text: "对话分组",
@@ -250,6 +265,11 @@ export default sidebar({
           text: "Telegram Serverless",
           icon: "cloud",
           link: "/serverless.html"
+        },
+        {
+          text: "MTProto 协议",
+          icon: "lock",
+          link: "/mtproto.html"
         },
       ],
     },
